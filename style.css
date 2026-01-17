@@ -241,6 +241,43 @@ textarea:focus {
     align-items: center;
     min-height: 250px;
     border: 2px dashed var(--border-color);
+    position: relative;
+    /* For absolute positioning of the button */
+}
+
+/* Copy Overlay Button */
+.copy-overlay-btn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: rgba(33, 37, 41, 0.85);
+    /* Dark semi-transparent */
+    color: white;
+    border: none;
+    padding: 0.75rem 1.25rem;
+    border-radius: 50px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none;
+    /* Ignore clicks when hidden */
+    z-index: 10;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+}
+
+.qr-container:hover .copy-overlay-btn {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.copy-overlay-btn:hover {
+    background-color: rgba(0, 0, 0, 1);
+    transform: translate(-50%, -50%) scale(1.05);
 }
 
 .placeholder {

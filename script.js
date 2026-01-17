@@ -130,20 +130,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
         spaydOutput.textContent = spayd;
 
-        // Clear previous QR
-        qrContainer.innerHTML = '';
-        qrContainer.style.display = 'flex'; // Ensure flex centering
+        // Get elements
+        const qrCodeDiv = document.getElementById('qrCode');
+        const copyBtn = document.getElementById('copyQrBtn');
+
+        // Prepare UI
+        qrCodeDiv.innerHTML = ''; // Clear previous QR only
+        qrCodeDiv.style.display = 'block';
         qrPlaceholder.style.display = 'none';
+
+        // Show container and actions
+        qrContainer.style.display = 'flex';
         resultActions.style.display = 'block';
 
-        // Custom styling for the container to match "placeholder" size if needed
-        // but qrcodejs just appends.
+        // Show Copy Button
+        if (copyBtn) copyBtn.style.display = 'flex';
 
         // Generate QR
-        // QRCode(element, options) or new QRCode(element, text)
-        // Using options for better control
         try {
-            new QRCode(qrContainer, {
+            new QRCode(qrCodeDiv, {
                 text: spayd,
                 width: 200,
                 height: 200,
@@ -159,13 +164,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     resetBtn.addEventListener('click', () => {
         form.reset();
-        qrContainer.innerHTML = '';
-        qrContainer.style.display = 'none';
+
+        const qrCodeDiv = document.getElementById('qrCode');
+        const copyBtn = document.getElementById('copyQrBtn');
+
+        qrCodeDiv.innerHTML = '';
+        qrCodeDiv.style.display = 'none';
+        if (copyBtn) copyBtn.style.display = 'none';
+
         qrPlaceholder.style.display = 'flex';
         resultActions.style.display = 'none';
         spaydOutput.textContent = '';
         hideError();
-        updateIBANPreview();
     });
 
 
@@ -304,6 +314,41 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
     });
+
+    // Copy QR Image to Clipboard
+    const copyQrBtn = document.getElementById('copyQrBtn');
+    if (copyQrBtn) {
+        copyQrBtn.addEventListener('click', async () => {
+            const qrImg = document.querySelector('#qrCode img');
+            if (qrImg && qrImg.src) {
+                try {
+                    const response = await fetch(qrImg.src);
+                    const blob = await response.blob();
+                    await navigator.clipboard.write([
+                        new ClipboardItem({ 'image/png': blob })
+                    ]);
+
+                    // Feedback animation
+                    const originalText = copyQrBtn.innerHTML;
+                    copyQrBtn.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-check-lg" viewBox="0 0 16 16">
+                            <path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425a.247.247 0 0 1 .02-.022Z"/>
+                        </svg>
+                        Zkopírováno!
+                     `;
+                    copyQrBtn.style.backgroundColor = 'var(--success-color)';
+
+                    setTimeout(() => {
+                        copyQrBtn.innerHTML = originalText;
+                        copyQrBtn.style.backgroundColor = 'rgba(33, 37, 41, 0.85)';
+                    }, 2000);
+                } catch (err) {
+                    console.error('Failed to copy: ', err);
+                    alert('Nepodařilo se zkopírovat obrázek.');
+                }
+            }
+        });
+    }
 
     // --- AI Magic Wand Logic ---
     const magicBtn = document.getElementById('magicBtn');
