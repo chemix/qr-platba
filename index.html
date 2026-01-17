@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generátor QR Platby</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <main class="generator-layout">
+            <section class="form-section">
+                <form id="qrForm">
+                    <!-- Sekce Účet -->
+                    <div class="form-group-group">
+                        <div class="account-row">
+                            <div class="form-group small">
+                                <label for="accPrefix">Předčíslí</label>
+                                <input type="text" id="accPrefix" name="accPrefix" placeholder="000000" maxlength="6"
+                                    pattern="\d*">
+                            </div>
+                            <div class="form-group medium">
+                                <label for="accNumber">Číslo účtu <span class="required">*</span></label>
+                                <input type="text" id="accNumber" name="accNumber" placeholder="0000000000"
+                                    maxlength="10" pattern="\d*" required>
+                            </div>
+                            <div class="form-group small">
+                                <label for="bankCode">Kód banky <span class="required">*</span></label>
+                                <input type="text" id="bankCode" name="bankCode" placeholder="0000" maxlength="4"
+                                    pattern="\d*" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sekce Platba -->
+                    <div class="form-group-group">
+                        <div class="row">
+                            <div class="form-group">
+                                <label for="amount">Částka</label>
+                                <input type="text" id="amount" name="amount" placeholder="0.00" inputmode="decimal">
+                            </div>
+                            <div class="form-group">
+                                <label for="currency">Měna</label>
+                                <select id="currency" name="currency">
+                                    <option value="CZK" selected>CZK</option>
+                                    <option value="EUR">EUR</option>
+                                    <option value="USD">USD</option>
+                                    <option value="GBP">GBP</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sekce Zpráva (Moved Up) -->
+                    <div class="form-group-group">
+                        <div class="form-group">
+                            <label for="message">Zpráva pro příjemce</label>
+                            <textarea id="message" name="message" rows="3" maxlength="140"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Sekce Symboly -->
+                    <div class="form-group-group">
+                        <div class="row">
+                            <div class="form-group">
+                                <label for="vs">Variabilní symbol (VS)</label>
+                                <input type="text" id="vs" name="vs" placeholder="0000000000" maxlength="10"
+                                    pattern="\d*">
+                            </div>
+                            <div class="form-group">
+                                <label for="ss">Specifický symbol (SS)</label>
+                                <input type="text" id="ss" name="ss" placeholder="0000000000" maxlength="10"
+                                    pattern="\d*">
+                            </div>
+                            <div class="form-group">
+                                <label for="ks">Konstantní symbol (KS)</label>
+                                <input type="text" id="ks" name="ks" placeholder="0000" maxlength="4" pattern="\d*">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sekce Datum (Moved Down) -->
+                    <div class="form-group-group">
+                        <div class="form-group">
+                            <label for="dueDate">Datum splatnosti</label>
+                            <input type="date" id="dueDate" name="dueDate">
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" id="resetBtn" class="btn btn-secondary">Vymazat</button>
+                        <button type="button" id="generateBtn" class="btn btn-primary">Generovat QR kód</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="result-section">
+                <div class="qr-container" id="qrContainer">
+                    <div id="qrCodePlaceholder" class="placeholder">
+                        <p>Zde se zobrazí Váš QR kód</p>
+                    </div>
+                    <div id="qrCode" style="display: none;"></div>
+                </div>
+                <div class="result-actions" style="display: none;" id="resultActions">
+                    <button id="downloadBtn" class="btn btn-outline">Stáhnout obrázek</button>
+                </div>
+                <div class="spayd-string-container">
+                    <label>SPAYD řetězec:</label>
+                    <code id="spaydString"></code>
+                </div>
+                <div id="errorBox" class="error-box" style="display: none;"></div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Generováno podle specifikace <a href="https://qr-platba.cz/pro-vyvojare/specifikace-formatu/"
+                    target="_blank">QR Platba</a>.</p>
+        </footer>
+    </div>
+
+    <script src="qrcode.min.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
