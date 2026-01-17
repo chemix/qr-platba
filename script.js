@@ -15,10 +15,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // Formula: https://en.wikipedia.org/wiki/International_Bank_Account_Number
 
     function calculateCzechIBAN(prefix, number, bankCode) {
-        // Pad with zeros
-        const p = prefix.padStart(6, '0');
-        const n = number.padStart(10, '0');
-        const b = bankCode.padStart(4, '0');
+        // Sanitize inputs (remove non-digits) to prevent BigInt error
+        const p = prefix.replace(/[^\d]/g, '').padStart(6, '0');
+        const n = number.replace(/[^\d]/g, '').padStart(10, '0');
+        const b = bankCode.replace(/[^\d]/g, '').padStart(4, '0');
 
         // BBAN = Bank Code (4) + Prefix (6) + Number (10) = 20 digits
         const bban = b + p + n;
@@ -304,4 +304,207 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
     });
+
+    // --- AI Magic Wand Logic ---
+    const magicBtn = document.getElementById('magicBtn');
+    const magicModal = document.getElementById('magicModal');
+    const closeBtn = document.querySelector('.close');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const magicPrompt = document.getElementById('magicPrompt');
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    const apiKeyGroup = document.getElementById('apiKeyGroup');
+    const aiError = document.getElementById('aiError');
+    const btnText = analyzeBtn.querySelector('.btn-text');
+    const loader = analyzeBtn.querySelector('.loader');
+
+    // 1. Modal Management
+    if (magicBtn) {
+        magicBtn.addEventListener('click', () => {
+            magicModal.style.display = 'block';
+            const storedKey = localStorage.getItem('gemini_api_key');
+            if (storedKey) {
+                apiKeyGroup.style.display = 'none';
+                apiKeyInput.value = storedKey;
+            } else {
+                apiKeyGroup.style.display = 'block';
+            }
+            magicPrompt.focus();
+        });
+    }
+
+    if (closeBtn) {
+        closeBtn.addEventListener('click', () => {
+            magicModal.style.display = 'none';
+        });
+    }
+
+    window.addEventListener('click', (event) => {
+        if (event.target == magicModal) {
+            magicModal.style.display = 'none';
+        }
+    });
+
+    // 2. API Call Logic
+    if (analyzeBtn) {
+        analyzeBtn.addEventListener('click', async () => {
+            const text = magicPrompt.value.trim();
+            let key = apiKeyInput.value.trim();
+
+            if (!key && localStorage.getItem('gemini_api_key')) {
+                key = localStorage.getItem('gemini_api_key');
+            }
+
+            if (!text) {
+                showAiError('Prosím zadejte text k analýze.');
+                return;
+            }
+            if (!key) {
+                showAiError('Prosím zadejte API klíč.');
+                return;
+            }
+
+            if (key !== localStorage.getItem('gemini_api_key')) {
+                localStorage.setItem('gemini_api_key', key);
+            }
+
+            setLoading(true);
+            hideAiError();
+
+            try {
+                const data = await callGeminiApi(text, key);
+                fillForm(data);
+                magicModal.style.display = 'none';
+                magicPrompt.value = '';
+            } catch (err) {
+                showAiError('Chyba při analýze: ' + err.message);
+            } finally {
+                setLoading(false);
+            }
+        });
+    }
+
+    function setLoading(isLoading) {
+        if (isLoading) {
+            btnText.style.display = 'none';
+            loader.style.display = 'inline-block';
+            analyzeBtn.disabled = true;
+        } else {
+            btnText.style.display = 'inline';
+            loader.style.display = 'none';
+            analyzeBtn.disabled = false;
+        }
+    }
+
+    function showAiError(msg) {
+        aiError.textContent = msg;
+        aiError.style.display = 'block';
+    }
+
+    function hideAiError() {
+        aiError.style.display = 'none';
+    }
+
+    async function callGeminiApi(text, key) {
+        // Use gemini-2.5-flash-lite as requested (valid since July 2025)
+        const modelName = 'gemini-2.5-flash-lite';
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${key}`;
+
+        const prompt = `
+            Extract payment information from the following text and return ONLY a raw JSON object (no markdown formatting).
+            Keys:
+            - account_number (string, mandatory)
+            - bank_code (string, mandatory)
+            - amount (string or number)
+            - currency (string, e.g. CZK, EUR)
+            - vs (string, variable symbol)
+            - ss (string, specific symbol)
+            - ks (string, constant symbol)
+            - message (string)
+            - due_date (string, YYYY-MM-DD)
+
+            Text to analyze:
+            "${text}"
+        `;
+
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+
+        if (!response.ok) {
+            const errData = await response.json();
+            throw new Error(errData.error?.message || 'API request failed');
+        }
+
+        const data = await response.json();
+
+        try {
+            let rawText = data.candidates[0].content.parts[0].text;
+            rawText = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
+            return JSON.parse(rawText);
+        } catch (e) {
+            throw new Error('Failed to parse AI response.');
+        }
+    }
+
+    function fillForm(data) {
+        const trigger = (el) => {
+            el.dispatchEvent(new Event('input'));
+            el.dispatchEvent(new Event('change'));
+        };
+
+        if (data.account_number) {
+            const parts = data.account_number.split('-');
+            if (parts.length === 2) {
+                document.getElementById('accPrefix').value = parts[0];
+                document.getElementById('accNumber').value = parts[1];
+            } else {
+                document.getElementById('accNumber').value = data.account_number;
+            }
+        }
+
+        if (data.bank_code) document.getElementById('bankCode').value = data.bank_code;
+        if (data.amount) document.getElementById('amount').value = data.amount;
+
+        // Normalize currency if needed (e.g. Kč -> CZK)
+        if (data.currency === 'Kč') data.currency = 'CZK';
+
+        if (data.currency) {
+            const currencySelect = document.getElementById('currency');
+            if (currencySelect.querySelector(`option[value="${data.currency}"]`)) {
+                currencySelect.value = data.currency;
+            }
+        }
+
+        if (data.vs) document.getElementById('vs').value = data.vs;
+        if (data.ss) document.getElementById('ss').value = data.ss;
+        if (data.ks) document.getElementById('ks').value = data.ks;
+        if (data.message) document.getElementById('message').value = data.message;
+        if (data.due_date) document.getElementById('dueDate').value = data.due_date;
+
+        const shouldShowAdvanced =
+            (data.currency && data.currency !== 'CZK') ||
+            (data.ss && data.ss.length > 0) ||
+            (data.ks && data.ks.length > 0) ||
+            (data.due_date && data.due_date.length > 0);
+
+        if (shouldShowAdvanced) {
+            console.log('Opening Advanced Settings. Reasons:');
+            if (data.currency && data.currency !== 'CZK') console.log(`- Currency is ${data.currency} (not CZK)`);
+            if (data.ss && data.ss.length > 0) console.log(`- SS is set: ${data.ss}`);
+            if (data.ks && data.ks.length > 0) console.log(`- KS is set: ${data.ks}`);
+            if (data.due_date && data.due_date.length > 0) console.log(`- Due Date is set: ${data.due_date}`);
+
+            const advancedSettings = document.getElementById('advancedSettings');
+            const advancedToggle = document.getElementById('advancedToggle');
+            if (advancedSettings.style.display === 'none') {
+                advancedSettings.style.display = 'block';
+                advancedToggle.classList.add('active');
+            }
+        }
+
+        ['accNumber', 'amount', 'currency'].forEach(id => trigger(document.getElementById(id)));
+        document.getElementById('generateBtn').click();
+    }
 });

@@ -144,6 +144,55 @@
         </footer>
     </div>
 
+    <!-- Magic Wand FAB -->
+    <button id="magicBtn" class="magic-fab" title="AI Asistent">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 18 18">
+            <title>pen-sparkle</title>
+            <g fill="currentColor">
+                <path
+                    d="M2.75,15.25s3.599-.568,4.546-1.515c.947-.947,7.327-7.327,7.327-7.327,.837-.837,.837-2.194,0-3.03-.837-.837-2.194-.837-3.03,0,0,0-6.38,6.38-7.327,7.327s-1.515,4.546-1.515,4.546h0Z"
+                    fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+                </path>
+                <path
+                    d="M5.493,3.492l-.946-.315-.316-.947c-.102-.306-.609-.306-.711,0l-.316,.947-.946,.315c-.153,.051-.257,.194-.257,.356s.104,.305,.257,.356l.946,.315,.316,.947c.051,.153,.194,.256,.355,.256s.305-.104,.355-.256l.316-.947,.946-.315c.153-.051,.257-.194,.257-.356s-.104-.305-.257-.356Z"
+                    fill="currentColor" data-stroke="none" stroke="none"></path>
+                <path
+                    d="M16.658,12.99l-1.263-.421-.421-1.263c-.137-.408-.812-.408-.949,0l-.421,1.263-1.263,.421c-.204,.068-.342,.259-.342,.474s.138,.406,.342,.474l1.263,.421,.421,1.263c.068,.204,.26,.342,.475,.342s.406-.138,.475-.342l.421-1.263,1.263-.421c.204-.068,.342-.259,.342-.474s-.138-.406-.342-.474Z"
+                    fill="currentColor" data-stroke="none" stroke="none"></path>
+                <circle cx="7.75" cy="1.75" r=".75" fill="currentColor" data-stroke="none" stroke="none"></circle>
+            </g>
+        </svg>
+    </button>
+
+    <!-- Magic Modal -->
+    <div id="magicModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>AI Asistent</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p>Zadejte text platby (faktura, e-mail...) a AI se pokusí vytáhnout údaje.</p>
+                <textarea id="magicPrompt" placeholder="Vložte text zde..." rows="5"></textarea>
+
+                <div id="apiKeyGroup" class="form-group" style="margin-top: 1rem;">
+                    <label for="apiKeyInput">Gemini API Key</label>
+                    <input type="password" id="apiKeyInput" placeholder="Vložte váš API klíč">
+                    <small style="color: var(--text-muted); display: block; margin-top: 0.25rem;">Klíč se uloží pouze do
+                        vašeho prohlížeče.</small>
+                </div>
+
+                <div id="aiError" class="error-box" style="display: none; margin-top: 1rem;"></div>
+            </div>
+            <div class="modal-footer">
+                <button id="analyzeBtn" class="btn btn-primary">
+                    <span class="btn-text">Analyzovat</span>
+                    <span class="loader" style="display: none;"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script src="qrcode.min.js"></script>
     <script src="script.js"></script>
 </body>
