@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const errorBox = document.getElementById('errorBox');
     const resultActions = document.getElementById('resultActions');
     const downloadBtn = document.getElementById('downloadBtn');
+    const inputs = form.querySelectorAll('input, select, textarea');
 
     // IBAN Calculation Logic
     // Czech Republic Country Code: CZ (1235)
@@ -160,6 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
             console.error(e);
             spaydOutput.textContent += " (Chyba při generování QR kódu - zkontrolujte konzoli)";
         }
+        updateButtonStates();
     });
 
     resetBtn.addEventListener('click', () => {
@@ -176,18 +178,47 @@ document.addEventListener('DOMContentLoaded', () => {
         resultActions.style.display = 'none';
         spaydOutput.textContent = '';
         hideError();
+        updateButtonStates();
     });
 
+
+    // Smart Button Logic
+    function updateButtonStates() {
+        const accNumber = document.getElementById('accNumber').value.trim();
+        const bankCode = document.getElementById('bankCode').value.trim();
+        const hasRequired = accNumber.length > 0 && bankCode.length > 0;
+
+        generateBtn.disabled = !hasRequired;
+
+        // Reset button enabled if any value exists or QR is shown
+        const hasAnyValue = Array.from(inputs).some(input => input.value.trim().length > 0) ||
+            document.getElementById('qrCode').style.display !== 'none';
+        resetBtn.disabled = !hasAnyValue;
+    }
+
+    // Attach listeners for validation
+    inputs.forEach(input => {
+        input.addEventListener('input', updateButtonStates);
+        input.addEventListener('change', updateButtonStates);
+    });
+
+    // Enter key to Generate
+    ['accPrefix', 'accNumber', 'bankCode', 'amount', 'message'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault(); // Prevent form submission if any
+                if (!generateBtn.disabled) {
+                    generateBtn.click();
+                }
+            }
+        });
+    });
 
     // Clipboard Parsing Logic
     function handlePaste(e) {
         const clipboardData = (e.clipboardData || window.clipboardData).getData('text');
         if (!clipboardData) return;
-
-        // Regex for various formats:
-        // 1. Prefix-Number/Bank (e.g. 107-3309200207/0100)
-        // 2. Number/Bank (e.g. 3309200207/5500)
-        // 3. Just Number/Bank with spaces? (Let's stick to standard separators first)
 
         // Remove spaces to simplify parsing
         const cleanData = clipboardData.replace(/\s+/g, '');
@@ -210,7 +241,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const basicMatch = cleanData.match(/^(\d+)\/(\d{4})$/);
             if (basicMatch) {
                 e.preventDefault();
-                document.getElementById('accPrefix').value = ''; // Clear prefix if not present? Or keep? Usually clear or leave as is. Let's clear to match exact input.
+                document.getElementById('accPrefix').value = '';
                 document.getElementById('accNumber').value = basicMatch[1];
                 document.getElementById('bankCode').value = basicMatch[2];
                 match = true;
@@ -218,7 +249,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (match) {
-            // Optional: visual feedback or focus next field
+            updateButtonStates();
+            // Auto-focus amount field
+            setTimeout(() => {
+                document.getElementById('amount').focus();
+                // Highlight content if any (optional, but good UX)
+                // document.getElementById('amount').select();
+            }, 50);
         }
     }
 
@@ -238,11 +275,24 @@ document.addEventListener('DOMContentLoaded', () => {
         advancedToggle.classList.toggle('active', isHidden);
     });
 
+    // SPAYD Toggle
+    const toggleSpaydBtn = document.getElementById('toggleSpaydBtn');
+    const spaydContainer = document.getElementById('spaydContainer');
+
+    if (toggleSpaydBtn && spaydContainer) {
+        toggleSpaydBtn.addEventListener('click', () => {
+            const isHidden = spaydContainer.style.display === 'none';
+            spaydContainer.style.display = isHidden ? 'block' : 'none';
+            toggleSpaydBtn.textContent = isHidden ? 'skrýt SPAYD' : 'zobrazit SPAYD';
+        });
+    }
+
     // Amount Formatting Hint
     const amountInput = document.getElementById('amount');
     const amountHint = document.getElementById('amountHint');
 
     amountInput.addEventListener('input', () => {
+        updateButtonStates(); // Update state on amount change too
         let value = amountInput.value.trim();
 
         if (!value) {
@@ -550,6 +600,15 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         ['accNumber', 'amount', 'currency'].forEach(id => trigger(document.getElementById(id)));
+
+        // Manual updates if trigger didn't catch everything (specifically for buttons)
+        updateButtonStates();
+
+        // Focus amount field for convenience
+        setTimeout(() => {
+            document.getElementById('amount').focus();
+        }, 100);
+
         document.getElementById('generateBtn').click();
     }
 });

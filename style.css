@@ -44,7 +44,6 @@ body {
 @media (min-width: 768px) {
     .generator-layout {
         grid-template-columns: 3fr 2fr;
-        align-items: start;
     }
 }
 
@@ -177,7 +176,10 @@ textarea:focus {
 .form-actions {
     display: flex;
     gap: 1rem;
-    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
+    justify-content: flex-end;
+    /* Align buttons to the right */
+    align-items: center;
 }
 
 .btn {
@@ -187,8 +189,15 @@ textarea:focus {
     cursor: pointer;
     border: none;
     font-size: 1rem;
-    transition: background-color 0.2s;
+    transition: background-color 0.2s, opacity 0.2s;
     width: 100%;
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    background-color: var(--secondary-color);
+    pointer-events: none;
 }
 
 .btn-primary {
@@ -209,6 +218,22 @@ textarea:focus {
     background-color: var(--secondary-hover);
 }
 
+#resetBtn {
+    padding: 0.5rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    /* Prevent squashing */
+    min-height: 36px;
+    /* Prevent squashing */
+    flex-shrink: 0;
+    /* Prevent squashing in flex container */
+}
+
 .btn-outline {
     background-color: transparent;
     border: 1px solid var(--primary-color);
@@ -220,6 +245,7 @@ textarea:focus {
 }
 
 /* Result Styles */
+/* Result Styles */
 .result-section {
     background: var(--surface-color);
     padding: 1.5rem;
@@ -229,6 +255,28 @@ textarea:focus {
     text-align: center;
     position: sticky;
     top: 2rem;
+}
+
+.result-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 0.5rem;
+    /* Space between button and spayd string if needed, or margin-top if below */
+    margin-top: -0.5rem;
+    /* Pull it up a bit if it feels too detached, or just 0 */
+}
+
+/* Override default btn width for download button */
+#downloadBtn {
+    width: auto;
+    padding: 0.5rem;
+    border-radius: 50%;
+    /* Optional: round button */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
 }
 
 .qr-container {
@@ -528,4 +576,20 @@ footer a {
     100% {
         transform: rotate(360deg);
     }
+}
+
+.btn-link-small {
+    background: none;
+    border: none;
+    color: var(--primary-color);
+    cursor: pointer;
+    font-size: 0.85rem;
+    padding: 0;
+    text-decoration: underline;
+    margin-left: 0.25rem;
+}
+
+.btn-link-small:hover {
+    color: var(--primary-hover);
+    text-decoration: none;
 }
