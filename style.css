@@ -72,6 +72,29 @@ body {
     gap: 0.5rem;
 }
 
+.row.vs-row {
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+}
+
+.toggle-wrapper {
+    display: flex;
+    justify-content: flex-end;
+    /* Or justify-content: flex-start; if they want it left-aligned in the right half. 
+       User said "do druhe pulky radku v pravo" -> right part of the second half? 
+       Or just "into the right half". I'll try start of right half first (default) but flex-end might look neater if it acts as a "secondary action".
+       Actually, "v pravo" usually means right-aligned. Let's try right-aligned. 
+    */
+    padding-bottom: 0.75rem;
+    /* Match input padding/border visual height roughly or relying on align-items: end + marginBottom of form-group */
+}
+
+/* form-group has margin-bottom: 0.5rem. We need to be careful. */
+.vs-row .form-group {
+    margin-bottom: 0;
+    /* Let nature handle it, or align-items: end will handle the bottomline alignment */
+}
+
 .account-row {
     display: flex;
     gap: 0.5rem;
