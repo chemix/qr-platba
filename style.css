@@ -31,7 +31,7 @@ body {
 .container {
     max-width: 1000px;
     margin: 0 auto;
-    padding: 2rem 1rem;
+    padding: 1rem 1rem;
 }
 
 
@@ -57,8 +57,8 @@ body {
 }
 
 .form-group-group {
-    margin-bottom: 1.5rem;
-    padding-bottom: 1.5rem;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.75rem;
 }
 
 .form-group-group:last-child {
@@ -69,7 +69,7 @@ body {
 .row {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-    gap: 1rem;
+    gap: 0.5rem;
 }
 
 .account-row {
@@ -79,7 +79,7 @@ body {
 }
 
 .form-group {
-    margin-bottom: 1rem;
+    margin-bottom: 0.5rem;
     display: flex;
     flex-direction: column;
 }
@@ -129,6 +129,26 @@ textarea:focus {
     color: var(--text-muted);
     margin-top: 0.5rem;
     word-break: break-all;
+}
+
+.amount-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 1rem;
+}
+
+.amount-wrapper input {
+    width: 100%;
+}
+
+.amount-hint {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .form-actions {
@@ -251,4 +271,52 @@ footer {
 footer a {
     color: var(--primary-color);
     text-decoration: none;
+}
+
+/* Advanced Settings */
+.advanced-toggle-container {
+    margin: 0.5rem 0;
+}
+
+.btn-link {
+    background: none;
+    border: none;
+    color: var(--secondary-color);
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0;
+    transition: color 0.2s;
+}
+
+.btn-link:hover {
+    color: var(--primary-color);
+}
+
+.btn-link svg {
+    transition: transform 0.3s ease;
+}
+
+.btn-link.active svg {
+    transform: rotate(90deg);
+}
+
+.advanced-settings {
+    margin-top: 1rem;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }

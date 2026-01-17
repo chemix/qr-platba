@@ -218,6 +218,70 @@ document.addEventListener('DOMContentLoaded', () => {
         el.addEventListener('paste', handlePaste);
     });
 
+    // Advanced Settings Toggle
+    const advancedToggle = document.getElementById('advancedToggle');
+    const advancedSettings = document.getElementById('advancedSettings');
+
+    advancedToggle.addEventListener('click', () => {
+        const isHidden = advancedSettings.style.display === 'none';
+        advancedSettings.style.display = isHidden ? 'block' : 'none';
+        advancedToggle.classList.toggle('active', isHidden);
+    });
+
+    // Amount Formatting Hint
+    const amountInput = document.getElementById('amount');
+    const amountHint = document.getElementById('amountHint');
+
+    amountInput.addEventListener('input', () => {
+        let value = amountInput.value.trim();
+
+        if (!value) {
+            amountHint.textContent = '';
+            return;
+        }
+
+        // Replace comma with dot for parsing, but keep original for logic if needed
+        let normalizedValue = value.replace(',', '.');
+
+        // Remove spaces (if user types them)
+        normalizedValue = normalizedValue.replace(/\s/g, '');
+
+        if (isNaN(normalizedValue)) {
+            amountHint.textContent = '';
+            return;
+        }
+
+        // Split integer and decimal parts
+        const parts = normalizedValue.split('.');
+        let integerPart = parts[0];
+        let decimalPart = parts.length > 1 ? parts[1] : null;
+
+        // Format integer part with spaces
+        integerPart = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
+        let formatted = integerPart;
+
+        // Handle decimals
+        if (decimalPart !== null) {
+            // Cut to 2 decimals max if more are typed (optional, or just show as is)
+            // But requirement says: 10000,5 -> 10 000,50
+            if (decimalPart.length === 1) {
+                decimalPart += '0';
+            } else if (decimalPart.length > 2) {
+                decimalPart = decimalPart.substring(0, 2);
+            }
+            formatted += ',' + decimalPart;
+        } else {
+            // If user explicitly typed a dot/comma at the end (e.g. "100."), show it in hint?
+            // Requirement: "10000,5 -> 10 000,50". Implies standard currency format. 
+            // If user typed just "1000", show "10 000 Kč"? Or "10 000,00 Kč"?
+            // Request: "halire ignoruj pokud nejsou zadany" -> if not entered, ignore.
+            // So "1000" -> "1 000 Kč"
+        }
+
+        amountHint.textContent = `${formatted} Kč`;
+    });
+
     downloadBtn.addEventListener('click', () => {
         const img = qrContainer.querySelector('img');
         if (img && img.src) {
