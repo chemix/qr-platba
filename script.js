@@ -323,6 +323,9 @@ class QrGeneratorApp {
         this.apiKeyGroup = document.getElementById('apiKeyGroup');
         this.aiError = document.getElementById('aiError');
 
+        this.aiSettingsBtn = document.getElementById('aiSettingsBtn');
+        this.toggleKeyVisBtn = document.getElementById('toggleKeyVisBtn');
+
         if (this.analyzeBtn) {
             this.loader = this.analyzeBtn.querySelector('.loader');
             this.btnText = this.analyzeBtn.querySelector('.btn-text');
@@ -410,6 +413,23 @@ class QrGeneratorApp {
             if (e.target === this.magicModal) this.closeAiModal();
         });
 
+        // Close Modal on Esc
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && this.magicModal.style.display === 'block') {
+                this.closeAiModal();
+            }
+
+            // Toggle Modal on Cmd+K / Ctrl+K
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                if (this.magicModal.style.display === 'block') {
+                    this.closeAiModal();
+                } else {
+                    this.openAiModal();
+                }
+            }
+        });
+
         // Smart Submit for AI Modal
         this.magicPrompt.addEventListener('keydown', (e) => {
             if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
@@ -420,6 +440,37 @@ class QrGeneratorApp {
 
         if (this.analyzeBtn) {
             this.analyzeBtn.addEventListener('click', () => this.analyzeAi());
+        }
+
+        // AI Settings
+        if (this.aiSettingsBtn) {
+            this.aiSettingsBtn.addEventListener('click', () => {
+                const isHidden = this.apiKeyGroup.style.display === 'none';
+                if (isHidden) {
+                    this.apiKeyGroup.style.display = 'block';
+                    this.apiKeyInput.focus();
+                } else {
+                    this.apiKeyGroup.style.display = 'none';
+                }
+            });
+        }
+
+        if (this.toggleKeyVisBtn) {
+            this.toggleKeyVisBtn.addEventListener('click', () => {
+                const type = this.apiKeyInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                this.apiKeyInput.setAttribute('type', type);
+
+                // Update icon
+                this.toggleKeyVisBtn.innerHTML = type === 'text' ?
+                    `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-eye-fill" viewBox="0 0 16 16">
+                        <path d="M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"/>
+                        <path d="M0 8s3-5.5 8-5.5S16 8 16 8s-3 5.5-8 5.5S0 8 0 8zm8 3.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/>
+                    </svg>` :
+                    `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-eye-slash-fill" viewBox="0 0 16 16">
+                        <path d="m10.79 12.912-1.614-1.615a3.5 3.5 0 0 1-4.474-4.474l-2.06-2.06C.938 6.278 0 8 0 8s3 5.5 8 5.5a7.029 7.029 0 0 0 2.79-.588zM5.21 3.088A7.028 7.028 0 0 1 8 2.5c5 0 8 5.5 8 5.5s-.939 1.721-2.641 3.238l-2.062-2.062a3.5 3.5 0 0 0-4.474-4.474L5.21 3.089z"/>
+                        <path d="M5.525 7.646a2.5 2.5 0 0 0 2.829 2.829l-2.83-2.829zm4.95.708-2.829-2.83a2.5 2.5 0 0 1 2.829 2.829zm3.171 6-12-12 .708-.708 12 12-.708.708z"/>
+                    </svg>`;
+            });
         }
 
         // History Events
