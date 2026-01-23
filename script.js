@@ -136,6 +136,15 @@ class AiAssistant {
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${this.modelName}:generateContent?key=${this.apiKey}`;
             const prompt = `
             Extract payment information from the following text and return ONLY a raw JSON object (no markdown formatting).
+            
+            Instructions:
+            - If the text contains multiple amounts (e.g. "price 875 CZK + shipping 89 CZK"), SUM them to get the total amount.
+            - If the text implies a calculation (e.g. "2 items for 100 CZK"), calculate the total.
+            
+            Example:
+            Input: "Dobrý den, moc děkuju za zájem, číslo účtu je 1234567890/1234 celková částka 875kč + zásilkovna 89kč jakmile dojdou peníze, obratem pošlu balíček"
+            Output: { "account_number": "1234567890", "bank_code": "1234", "amount": "964", "currency": "CZK", "message": "Platba za zbozi + zasilkovna" }
+            
             Keys:
             - account_number (string, mandatory)
             - bank_code (string, mandatory)
@@ -167,13 +176,94 @@ class AiAssistant {
             rawText = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
             const result = JSON.parse(rawText);
 
-            this.onSuccess(result);
+            this.onSuccess(result, text);
 
         } catch (err) {
             this.onError('Chyba při analýze: ' + err.message);
         } finally {
             this.onLoading(false);
         }
+    }
+}
+
+class HistoryManager {
+    constructor() {
+        this.storageKey = 'qr_platba_history';
+        this.history = this.load();
+    }
+
+    load() {
+        try {
+            const data = localStorage.getItem(this.storageKey);
+            return data ? JSON.parse(data) : [];
+        } catch (e) {
+            console.error('Failed to load history', e);
+            return [];
+        }
+    }
+
+    save() {
+        try {
+            localStorage.setItem(this.storageKey, JSON.stringify(this.history));
+        } catch (e) {
+            console.error('Failed to save history', e);
+        }
+    }
+
+    add(data) {
+        // Check for duplicates (same prefix + number + bank) based on account identifier
+        const existingIndex = this.history.findIndex(item =>
+            item.number === data.number &&
+            item.bankCode === data.bankCode &&
+            item.prefix === data.prefix
+        );
+
+        if (existingIndex !== -1) {
+            // Move to top
+            const existing = this.history[existingIndex];
+            this.history.splice(existingIndex, 1);
+            this.history.unshift(existing);
+        } else {
+            // Add new
+            this.history.unshift({
+                prefix: data.prefix,
+                number: data.number,
+                bankCode: data.bankCode,
+                name: data.name || '',
+                timestamp: Date.now()
+            });
+        }
+
+        // Limit history size
+        if (this.history.length > 50) this.history.pop();
+        this.save();
+    }
+
+    remove(index) {
+        if (index >= 0 && index < this.history.length) {
+            this.history.splice(index, 1);
+            this.save();
+        }
+    }
+
+    updateName(index, name) {
+        if (index >= 0 && index < this.history.length) {
+            this.history[index].name = name;
+            this.save();
+        }
+    }
+
+    getFiltered(query) {
+        if (!query) return this.history.map((item, index) => ({ item, index }));
+
+        const q = query.toLowerCase();
+        // Return items along with their original index to allow updates/deletion
+        return this.history
+            .map((item, index) => ({ item, index }))
+            .filter(({ item }) => {
+                const acc = `${item.prefix ? item.prefix + '-' : ''}${item.number}/${item.bankCode}`;
+                return acc.includes(q) || (item.name && item.name.toLowerCase().includes(q));
+            });
     }
 }
 
@@ -199,6 +289,9 @@ class QrGeneratorApp {
         this.resultActions = document.getElementById('resultActions');
         this.downloadBtn = document.getElementById('downloadBtn');
         this.copyQrBtn = document.getElementById('copyQrBtn');
+
+        this.aiOrigContainer = document.getElementById('aiOrigContainer');
+        this.aiOrigText = document.getElementById('aiOrigText');
 
         this.inputs = {
             prefix: document.getElementById('accPrefix'),
@@ -234,6 +327,16 @@ class QrGeneratorApp {
             this.loader = this.analyzeBtn.querySelector('.loader');
             this.btnText = this.analyzeBtn.querySelector('.btn-text');
         }
+
+        // History Elements
+        this.historyBtn = document.getElementById('historyBtn');
+        this.historyDropdown = document.getElementById('historyDropdown');
+        this.historyList = document.getElementById('historyList');
+        this.historyFilterWrapper = document.querySelector('.history-filter-wrapper');
+        this.historyFilter = document.getElementById('historyFilter');
+        this.clearFilterBtn = document.getElementById('clearFilterBtn');
+
+        this.historySelectedIndex = -1;
     }
 
     initEventListeners() {
@@ -307,17 +410,56 @@ class QrGeneratorApp {
             if (e.target === this.magicModal) this.closeAiModal();
         });
 
+        // Smart Submit for AI Modal
+        this.magicPrompt.addEventListener('keydown', (e) => {
+            if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+                e.preventDefault();
+                this.analyzeAi();
+            }
+        });
+
         if (this.analyzeBtn) {
             this.analyzeBtn.addEventListener('click', () => this.analyzeAi());
+        }
+
+        // History Events
+        if (this.historyBtn) {
+            this.historyBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                this.toggleHistory();
+            });
+
+            // Close history when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!this.historyDropdown.contains(e.target) &&
+                    !this.historyBtn.contains(e.target)) {
+                    this.closeHistory();
+                }
+            });
+        }
+
+        if (this.historyFilter) {
+            this.historyFilter.addEventListener('input', () => this.renderHistoryList());
+            this.historyFilter.addEventListener('keydown', (e) => this.handleHistoryKeydown(e));
+        }
+
+        if (this.clearFilterBtn) {
+            this.clearFilterBtn.addEventListener('click', () => {
+                this.historyFilter.value = '';
+                this.renderHistoryList();
+                this.historyFilter.focus();
+            });
         }
     }
 
     initPlugins() {
+        this.historyManager = new HistoryManager(); // Init History
+
         this.aiAssistant = new AiAssistant(
             localStorage.getItem('gemini_api_key'),
             (loading) => this.setAiLoading(loading),
             (error) => this.showAiError(error),
-            (data) => this.fillForm(data)
+            (data, text) => this.fillForm(data, text)
         );
     }
 
@@ -351,6 +493,9 @@ class QrGeneratorApp {
             message: this.inputs.message.value.trim(),
             date: this.inputs.date.value
         };
+
+        // Save to history
+        this.historyManager.add(data);
 
         const spayd = BankingTools.generateSpaydString(data);
         this.spaydOutput.textContent = spayd;
@@ -394,6 +539,11 @@ class QrGeneratorApp {
         this.resultActions.style.display = 'none'; // Hide download btn
         this.spaydOutput.textContent = '';
         this.inputs.amountHint.textContent = '';
+
+        if (this.aiOrigContainer) {
+            this.aiOrigContainer.style.display = 'none';
+            this.aiOrigText.textContent = '';
+        }
 
         this.hideError();
         this.updateButtonStates();
@@ -563,7 +713,7 @@ class QrGeneratorApp {
         this.aiError.style.display = 'block';
     }
 
-    fillForm(data) {
+    fillForm(data, originalText) {
         const trigger = (el) => {
             el.dispatchEvent(new Event('input'));
             el.dispatchEvent(new Event('change'));
@@ -618,5 +768,235 @@ class QrGeneratorApp {
 
         setTimeout(() => this.inputs.amount.focus(), 100);
         this.generateBtn.click();
+
+        if (originalText && this.aiOrigContainer && this.aiOrigText) {
+            // Escape HTML to prevent XSS and messing up structure
+            let safeText = originalText
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+
+            // Collect values to highlight
+            const valuesToHighlight = [
+                data.account_number,
+                // Handle split account number in text if needed, but here we just take what we have
+                data.prefix,
+                data.bank_code,
+                data.amount ? String(data.amount) : null,
+                data.vs,
+                data.ss,
+                data.ks,
+                data.message,
+                data.currency
+            ].filter(v => v !== null && v !== undefined && String(v).trim().length > 0);
+
+            // Handle special case for formatted amount (simplistic approach: try to find number with spaces)
+            if (data.amount) {
+                const amtStr = String(data.amount);
+                // If amount is 1200, also look for "1 200" or "1.200"
+                if (amtStr.length > 3) {
+                    // logic could be added here, but let's stick to exact matches first 
+                    // or maybe add a "formatted" version to the list if we can guess it
+                }
+            }
+
+            if (valuesToHighlight.length > 0) {
+                // Sort by length desc to match longest first (e.g. 123456 before 123)
+                const uniqueValues = [...new Set(valuesToHighlight)].sort((a, b) => String(b).length - String(a).length);
+
+                // Escape for Regex
+                const escapeRegExp = (string) => string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+                // create regex pattern
+                const pattern = new RegExp(`(${uniqueValues.map(v => escapeRegExp(String(v))).join('|')})`, 'gi');
+
+                safeText = safeText.replace(pattern, '<span class="ai-highlight">$1</span>');
+            }
+
+            this.aiOrigText.innerHTML = safeText;
+            this.aiOrigContainer.style.display = 'block';
+        }
+    }
+
+    // --- History Methods ---
+
+    toggleHistory() {
+        const isHidden = this.historyDropdown.style.display === 'none';
+        if (isHidden) {
+            this.historyDropdown.style.display = 'block';
+            this.renderHistoryList();
+            // Focus filter if visible, otherwise focus first item (handled by render?)
+            if (this.historyManager.history.length > 5) {
+                setTimeout(() => this.historyFilter.focus(), 50);
+            }
+        } else {
+            this.closeHistory();
+        }
+    }
+
+    closeHistory() {
+        this.historyDropdown.style.display = 'none';
+        this.historySelectedIndex = -1;
+    }
+
+    renderHistoryList() {
+        const query = this.historyFilter ? this.historyFilter.value.trim() : '';
+        const itemsWithIndex = this.historyManager.getFiltered(query);
+
+        // Show/Hide filter based on total items (not filtered count)
+        const totalItems = this.historyManager.history.length;
+        if (totalItems > 5) {
+            this.historyFilterWrapper.style.display = 'flex';
+        } else {
+            this.historyFilterWrapper.style.display = 'none';
+        }
+
+        this.historyList.innerHTML = '';
+
+        if (itemsWithIndex.length === 0) {
+            this.historyList.innerHTML = '<li style="padding:0.5rem; color:#999; text-align:center;">Žádné položky</li>';
+            return;
+        }
+
+        itemsWithIndex.forEach((entry, viewIndex) => {
+            const { item, index: realIndex } = entry;
+            const li = document.createElement('li');
+            li.className = 'history-item';
+            if (viewIndex === this.historySelectedIndex) li.classList.add('selected');
+
+            // Format account string
+            const accStr = `${item.prefix ? item.prefix + '-' : ''}${item.number}/${item.bankCode}`;
+
+            li.innerHTML = `
+                <div class="history-content-wrapper">
+                    <span class="history-account-number">${accStr}</span>
+                    <input type="text" class="history-name-input" placeholder="Pojmenovat..." value="${item.name || ''}">
+                </div>
+                <button type="button" class="btn-delete" title="Smazat">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18"><title>trash</title><g fill="#212121"><line x1="2.75" y1="4.25" x2="15.25" y2="4.25" fill="none" stroke="#212121" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></line><path d="M6.75,4.25v-1.5c0-.552,.448-1,1-1h2.5c.552,0,1,.448,1,1v1.5" fill="none" stroke="#212121" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path><path d="M13.5,6.75l-.4,7.605c-.056,1.062-.934,1.895-1.997,1.895H6.898c-1.064,0-1.941-.833-1.997-1.895l-.4-7.605" fill="none" stroke="#212121" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path></g></svg>
+                </button>
+            `;
+
+            // Select Item (Fill Form) - Click on the item itself (excluding inputs/buttons)
+            li.addEventListener('click', (e) => {
+                if (e.target.tagName === 'INPUT' || e.target.closest('.btn-delete')) return;
+                this.fillFromHistory(item);
+            });
+
+            // Name Input Logic
+            const nameInput = li.querySelector('.history-name-input');
+            nameInput.addEventListener('change', (e) => {
+                this.historyManager.updateName(realIndex, e.target.value.trim());
+            });
+            nameInput.addEventListener('click', (e) => e.stopPropagation()); // Prevent filling form when clicking input
+
+            // Delete Button
+            const deleteBtn = li.querySelector('.btn-delete');
+            deleteBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+
+                // Store item for undo
+                const deletedItem = item;
+                const deletedIndex = realIndex;
+
+                this.historyManager.remove(realIndex);
+                this.renderHistoryList();
+
+                // Show Undo Toast
+                this.showUndoToast(deletedItem);
+            });
+
+            this.historyList.appendChild(li);
+        });
+    }
+
+    showUndoToast(item) {
+        // Remove existing toast if any
+        const existingToast = document.getElementById('historyUndoToast');
+        if (existingToast) existingToast.remove();
+
+        const toast = document.createElement('div');
+        toast.id = 'historyUndoToast';
+        toast.className = 'undo-toast';
+        toast.innerHTML = `
+            <span>Položka smazána.</span>
+            <button id="undoDeleteBtn" class="btn-link-undo">Obnovit</button>
+            <button id="closeToastBtn" class="btn-close-toast">&times;</button>
+        `;
+
+        document.body.appendChild(toast);
+
+        // Add to history again logic
+        const undoBtn = toast.querySelector('#undoDeleteBtn');
+        undoBtn.addEventListener('click', () => {
+            this.historyManager.add(item); // Add back to top (simplest forgiving behavior)
+            this.renderHistoryList();
+            toast.remove();
+        });
+
+        const closeBtn = toast.querySelector('#closeToastBtn');
+        closeBtn.addEventListener('click', () => toast.remove());
+
+        // Auto hide after 5 seconds
+        setTimeout(() => {
+            if (document.body.contains(toast)) {
+                toast.classList.add('fade-out');
+                setTimeout(() => {
+                    if (document.body.contains(toast)) toast.remove();
+                }, 300);
+            }
+        }, 5000);
+    }
+
+    fillFromHistory(item) {
+        this.inputs.prefix.value = item.prefix;
+        this.inputs.number.value = item.number;
+        this.inputs.bank.value = item.bankCode;
+
+        // Trigger updates
+        this.inputs.prefix.dispatchEvent(new Event('input'));
+        this.inputs.number.dispatchEvent(new Event('input'));
+        this.inputs.bank.dispatchEvent(new Event('input'));
+
+        this.closeHistory();
+        this.updateButtonStates();
+    }
+
+    handleHistoryKeydown(e) {
+        const items = this.historyList.querySelectorAll('.history-item');
+        if (items.length === 0) return;
+
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            this.historySelectedIndex++;
+            if (this.historySelectedIndex >= items.length) this.historySelectedIndex = 0;
+            this.updateSelection(items);
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            this.historySelectedIndex--;
+            if (this.historySelectedIndex < 0) this.historySelectedIndex = items.length - 1;
+            this.updateSelection(items);
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            if (this.historySelectedIndex >= 0 && this.historySelectedIndex < items.length) {
+                items[this.historySelectedIndex].click();
+            }
+        } else if (e.key === 'Escape') {
+            this.closeHistory();
+        }
+    }
+
+    updateSelection(items) {
+        items.forEach((item, idx) => {
+            if (idx === this.historySelectedIndex) {
+                item.classList.add('selected');
+                item.scrollIntoView({ block: 'nearest' });
+            } else {
+                item.classList.remove('selected');
+            }
+        });
     }
 }

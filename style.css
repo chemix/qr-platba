@@ -219,7 +219,10 @@ textarea:focus {
 }
 
 #resetBtn {
-    padding: 0.5rem;
+    background: white;
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    padding: 0;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -227,11 +230,24 @@ textarea:focus {
     width: 36px;
     height: 36px;
     min-width: 36px;
-    /* Prevent squashing */
     min-height: 36px;
-    /* Prevent squashing */
     flex-shrink: 0;
-    /* Prevent squashing in flex container */
+    cursor: pointer;
+    transition: color 0.2s, background-color 0.2s, border-color 0.2s, opacity 0.2s;
+}
+
+#resetBtn:hover:not(:disabled) {
+    color: #dc3545;
+    background-color: #fff5f5;
+    border-color: #dc3545;
+}
+
+#resetBtn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background-color: #f8f9fa;
+    border-color: var(--border-color);
+    color: var(--text-muted);
 }
 
 .btn-outline {
@@ -592,4 +608,427 @@ footer a {
 .btn-link-small:hover {
     color: var(--primary-hover);
     text-decoration: none;
+}
+
+/* Input Group for History */
+.input-group {
+    display: flex;
+    align-items: center;
+    position: relative;
+    width: 100%;
+}
+
+.input-group input {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    flex: 1;
+    /* Take remaining space */
+}
+
+.btn-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.5rem;
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-left: none;
+    border-top-right-radius: var(--radius);
+    border-bottom-right-radius: var(--radius);
+    height: 100%;
+    /* Match input height */
+    /* Input usually has padding 0.625rem + border, approx 38-40px height */
+    min-height: 42px;
+    /* fallback */
+    cursor: pointer;
+    color: var(--secondary-color);
+    transition: color 0.2s, background-color 0.2s;
+}
+
+.btn-icon:hover {
+    color: var(--primary-color);
+    background-color: #f8f9fa;
+}
+
+/* Fix for form-group small relative positioning */
+/* The dropdown needs to be relative to the form-group or input-group. 
+   input-group is relative, so that works. */
+
+.history-dropdown {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: auto;
+    /* Align to right edge of the input group */
+    min-width: 320px;
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 100;
+    margin-top: 0.25rem;
+    overflow: hidden;
+}
+
+/* Media query for mobile to ensure it fits */
+@media (max-width: 400px) {
+    .history-dropdown {
+        min-width: 250px;
+        right: -20px;
+        /* Shift a bit if needed/possible */
+    }
+}
+
+.history-filter-wrapper {
+    padding: 0.5rem;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    gap: 0.5rem;
+    background: #f8f9fa;
+}
+
+.history-filter {
+    flex: 1;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.9rem;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+}
+
+.btn-icon-small {
+    background: none;
+    border: none;
+    font-size: 1.25rem;
+    cursor: pointer;
+    color: var(--text-muted);
+    padding: 0 0.25rem;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+}
+
+.btn-icon-small:hover {
+    color: var(--error-color);
+}
+
+.history-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+.history-item {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    cursor: pointer;
+    transition: background-color 0.1s;
+    position: relative;
+    min-height: 40px;
+}
+
+.history-item:last-child {
+    border-bottom: none;
+}
+
+.history-item:hover,
+.history-item.selected {
+    background-color: #f1f3f5;
+}
+
+.history-content-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1;
+    overflow: hidden;
+    width: 100%;
+}
+
+.history-account-number {
+    font-family: monospace;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--text-color);
+    flex-shrink: 0;
+}
+
+.history-name-input {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.9rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid transparent;
+    background: transparent;
+    border-radius: 4px;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+
+.history-name-input:hover,
+.history-name-input:focus {
+    border-color: var(--border-color);
+    background: white;
+}
+
+.history-name-input:focus {
+    border-color: var(--primary-color);
+    outline: none;
+}
+
+/* Trash Icon Button */
+.btn-delete {
+    background: white;
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    cursor: pointer;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    /* Hidden by default */
+    transition: opacity 0.2s, color 0.2s, background-color 0.2s, border-color 0.2s;
+    flex-shrink: 0;
+}
+
+.history-item:hover .btn-delete,
+.history-item:focus-within .btn-delete,
+.history-item.selected .btn-delete {
+    opacity: 1;
+}
+
+.btn-delete:hover {
+    color: #dc3545;
+    background-color: #fff5f5;
+    border-color: #dc3545;
+}
+
+
+
+/* Scrollbar styling for list */
+/* Scrollbar styling for list */
+.history-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.history-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* Scrollbar styling for list */
+.history-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.history-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.history-list::-webkit-scrollbar-thumb {
+    background-color: var(--border-color);
+    border-radius: 3px;
+}
+
+/* Undo Toast */
+.undo-toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #323232;
+    color: white;
+    padding: 0.75rem 1.25rem;
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    z-index: 3000;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.9rem;
+    animation: slideUpToast 0.3s ease-out;
+}
+
+.undo-toast.fade-out {
+    animation: fadeOutToast 0.3s ease-in forwards;
+}
+
+.btn-link-undo {
+    background: none;
+    border: none;
+    color: #4dabf7;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+    font-size: inherit;
+    text-decoration: underline;
+}
+
+.btn-link-undo:hover {
+    color: #74c0fc;
+}
+
+.btn-close-toast {
+    background: none;
+    border: none;
+    color: #adb5bd;
+    cursor: pointer;
+    font-size: 1.25rem;
+    line-height: 1;
+    padding: 0;
+    margin-left: 0.5rem;
+    display: flex;
+    align-items: center;
+}
+
+.btn-close-toast:hover {
+    color: white;
+}
+
+@keyframes slideUpToast {
+    from {
+        transform: translate(-50%, 100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translate(-50%, 0);
+        opacity: 1;
+    }
+}
+
+@keyframes fadeOutToast {
+    from {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+
+    to {
+        opacity: 0;
+        transform: translate(-50%, 20px);
+    }
+}
+
+/* Account Row - Fixed Widths Refactor */
+.account-row {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    /* Align inputs and button to bottom */
+}
+
+/* Fixed input sizes as requested */
+#accPrefix {
+    width: 90px;
+}
+
+#accNumber {
+    width: 160px;
+}
+
+#bankCode {
+    width: 80px;
+}
+
+/* Ensure form-groups wrap the fixed inputs tight */
+.account-row .form-group {
+    width: auto;
+    flex: 0 0 auto;
+    min-width: 0;
+}
+
+/* History Container - Standalone */
+.history-container {
+    position: relative;
+    /* For dropdown positioning */
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    /* Align with form-groups */
+    height: 42px;
+    /* Match approximate input height (padding + border + font) */
+}
+
+/* Standalone button style */
+.btn-icon-standalone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.5rem;
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    /* Full radius, standalone */
+    height: 100%;
+    cursor: pointer;
+    color: var(--secondary-color);
+    transition: color 0.2s, background-color 0.2s, box-shadow 0.2s;
+    width: 42px;
+    /* Square-ish */
+}
+
+.btn-icon-standalone:hover {
+    color: var(--primary-color);
+    background-color: #f8f9fa;
+    border-color: var(--primary-color);
+}
+
+/* Adjust dropdown position for standalone container */
+.history-container .history-dropdown {
+    top: 100%;
+    right: 0;
+    left: auto;
+    margin-top: 5px;
+    min-width: 360px;
+    /* Wider to accommodate side-by-side inputs */
+}
+
+/* On mobile, adjust */
+@media (max-width: 450px) {
+    .history-container .history-dropdown {
+        min-width: 300px;
+        right: -10px;
+    }
+}
+/* AI Verification Block */
+.ai-orig-container {
+    margin-top: 1rem;
+    text-align: left;
+    background: #fff3cd; /* Light warning/info background to stand out differently from SPAYD */
+    color: #856404;
+    padding: 0.75rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    border: 1px solid #ffeeba;
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+.ai-orig-container label {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: #856404;
+    opacity: 0.8;
+}
+
+.ai-orig-container p {
+    margin: 0;
+    white-space: pre-wrap; /* Preserve newlines and wrap text */
+}
+
+.ai-highlight {
+    background-color: rgba(255, 193, 7, 0.4); /* Amber/Yellow transparent */
+    border-bottom: 2px solid #ffc107;
+    font-weight: 500;
+    color: #000;
 }
