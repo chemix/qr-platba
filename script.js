@@ -33,6 +33,18 @@ class BankingTools {
     }
 
     /**
+     * Debounce helper to limit function calls
+     */
+    static debounce(func, wait) {
+        let timeout;
+        return function (...args) {
+            const context = this;
+            clearTimeout(timeout);
+            timeout = setTimeout(() => func.apply(context, args), wait);
+        };
+    }
+
+    /**
      * Formats amount string to "10 000,00" format
      */
     static formatAmount(value) {
@@ -273,6 +285,9 @@ class QrGeneratorApp {
         this.initEventListeners();
         this.initPlugins();
 
+        // Throttled generation
+        this.debouncedGenerate = BankingTools.debounce(() => this.generate(true), 500);
+
         // Initial state
         this.updateButtonStates();
     }
@@ -346,12 +361,18 @@ class QrGeneratorApp {
         // Form Inputs Validation
         const allInputs = this.form.querySelectorAll('input, select, textarea');
         allInputs.forEach(input => {
-            input.addEventListener('input', () => this.updateButtonStates());
-            input.addEventListener('change', () => this.updateButtonStates());
+            input.addEventListener('input', () => {
+                this.updateButtonStates();
+                this.debouncedGenerate();
+            });
+            input.addEventListener('change', () => {
+                this.updateButtonStates();
+                this.debouncedGenerate();
+            });
         });
 
         // Generate Buttons
-        this.generateBtn.addEventListener('click', () => this.generate());
+        this.generateBtn.addEventListener('click', () => this.generate(false));
 
         // Enter key to Generate
         ['accPrefix', 'accNumber', 'bankCode', 'amount', 'message'].forEach(id => {
@@ -516,7 +537,7 @@ class QrGeneratorApp {
 
     // --- Core Actions ---
 
-    generate() {
+    generate(isAuto = false) {
         const accNumber = this.inputs.number.value.trim();
         const bankCode = this.inputs.bank.value.trim();
 
@@ -525,7 +546,9 @@ class QrGeneratorApp {
         if (!bankCode) errors.push("Není vyplněný kód banky.");
 
         if (errors.length > 0) {
-            this.showError(errors);
+            if (!isAuto) {
+                this.showError(errors);
+            }
             return;
         }
 
