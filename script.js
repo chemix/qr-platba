@@ -116,6 +116,26 @@ class BankingTools {
 
         return spayd;
     }
+
+    /**
+     * Sanitizes text for SPAYD (uppercase, no diacritics, allowed chars only)
+     */
+    static sanitizeForSpayd(text) {
+        if (!text) return '';
+
+        // 1. Remove diacritics
+        let normalized = text.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+        // 2. To Uppercase
+        normalized = normalized.toUpperCase();
+
+        // 3. Keep only allowed characters: 0-9 A-Z space / : ? ( ) . , ' + -
+        // Everything else is removed (or could be replaced by space, but removing is safer for strict charset)
+        // Spec allows: 0..9 A..Z space / : ? ( ) . , ' + -
+        normalized = normalized.replace(/[^0-9A-Z \/:?().,'+-]/g, '');
+
+        return normalized;
+    }
 }
 
 class AiAssistant {
@@ -288,6 +308,8 @@ class QrGeneratorApp {
         // Throttled generation
         this.debouncedGenerate = BankingTools.debounce(() => this.generate(true), 500);
 
+        this.currentData = null;
+
         // Initial state
         this.updateButtonStates();
     }
@@ -389,6 +411,27 @@ class QrGeneratorApp {
 
         // Reset
         this.resetBtn.addEventListener('click', () => this.reset());
+
+        // Message Sanitization
+        this.inputs.message.addEventListener('input', (e) => {
+            const input = e.target;
+            const start = input.selectionStart;
+            const end = input.selectionEnd;
+            const previousValue = input.value;
+
+            const sanitized = BankingTools.sanitizeForSpayd(previousValue);
+
+            if (previousValue !== sanitized) {
+                input.value = sanitized;
+
+                // Restore cursor position
+                // If length changed (chars removed), we might need to adjust, but usually keeping 'start' is fine
+                // unless we removed the char *before* the cursor.
+                // Simple approach: keep cursor position, clamping to new length.
+                const newPos = Math.min(start, sanitized.length);
+                input.setSelectionRange(newPos, newPos);
+            }
+        });
 
         // Amount Hint
         this.inputs.amount.addEventListener('input', () => this.updateAmountHint());
@@ -568,8 +611,12 @@ class QrGeneratorApp {
             date: this.inputs.date.value
         };
 
-        // Save to history
-        this.historyManager.add(data);
+        this.currentData = data;
+
+        // Save to history only on manual generate
+        if (!isAuto) {
+            this.historyManager.add(data);
+        }
 
         const spayd = BankingTools.generateSpaydString(data);
         this.spaydOutput.textContent = spayd;
@@ -690,6 +737,10 @@ class QrGeneratorApp {
     }
 
     downloadQr() {
+        if (this.currentData) {
+            this.historyManager.add(this.currentData);
+        }
+
         const img = this.qrContainer.querySelector('img');
         const canvas = this.qrContainer.querySelector('canvas');
         const src = img && img.src ? img.src : (canvas ? canvas.toDataURL("image/png") : null);
@@ -705,6 +756,10 @@ class QrGeneratorApp {
     }
 
     async copyQr() {
+        if (this.currentData) {
+            this.historyManager.add(this.currentData);
+        }
+
         const qrImg = this.qrContainer.querySelector('img');
         if (qrImg && qrImg.src) {
             try {
@@ -818,7 +873,9 @@ class QrGeneratorApp {
         if (data.vs) this.inputs.vs.value = data.vs;
         if (data.ss) this.inputs.ss.value = data.ss;
         if (data.ks) this.inputs.ks.value = data.ks;
-        if (data.message) this.inputs.message.value = data.message;
+        if (data.message) {
+            this.inputs.message.value = BankingTools.sanitizeForSpayd(data.message);
+        }
         if (data.due_date) this.inputs.date.value = data.due_date;
 
         // Auto-show advanced
