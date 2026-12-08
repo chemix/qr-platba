@@ -3,7 +3,7 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-    new QrGeneratorApp();
+    window.app = new QrGeneratorApp();
 });
 
 class BankingTools {
@@ -144,7 +144,7 @@ class AiAssistant {
         this.onLoading = onLoading;
         this.onError = onError;
         this.onSuccess = onSuccess;
-        this.modelName = 'gemini-2.5-flash-lite';
+        this.modelName = 'gemini-3.5-flash-lite';
     }
 
     setApiKey(key) {
@@ -377,6 +377,7 @@ class QrGeneratorApp {
         this.clearFilterBtn = document.getElementById('clearFilterBtn');
 
         this.historySelectedIndex = -1;
+        this.scanAnimTimeout = null;
     }
 
     initEventListeners() {
@@ -621,6 +622,23 @@ class QrGeneratorApp {
         const spayd = BankingTools.generateSpaydString(data);
         this.spaydOutput.textContent = spayd;
 
+        // Check if there was an already rendered QR image to animate over
+        const prevImg = this.qrContainer.querySelector('.qr-layer-current img, img');
+        const prevCanvas = this.qrContainer.querySelector('.qr-layer-current canvas, canvas');
+        let prevSrc = null;
+        if (prevImg && prevImg.src && prevImg.src.startsWith('data:') && prevImg.style.display !== 'none') {
+            prevSrc = prevImg.src;
+        } else if (prevCanvas) {
+            try {
+                prevSrc = prevCanvas.toDataURL('image/png');
+            } catch (_) {}
+        }
+
+        if (this.scanAnimTimeout) {
+            clearTimeout(this.scanAnimTimeout);
+            this.scanAnimTimeout = null;
+        }
+
         // Render QR
         this.qrContainer.innerHTML = '';
         this.qrContainer.style.display = 'block';
@@ -631,8 +649,25 @@ class QrGeneratorApp {
         this.resultActions.style.display = 'block'; // Download button container (flex aligned right)
         if (this.copyQrBtn) this.copyQrBtn.style.display = 'flex';
 
+        // 1. Previous image underlay (for smooth scan transition over the old QR)
+        let underlay = null;
+        if (prevSrc) {
+            underlay = document.createElement('div');
+            underlay.className = 'qr-layer-underlay';
+            const underlayImg = document.createElement('img');
+            underlayImg.src = prevSrc;
+            underlayImg.alt = '';
+            underlay.appendChild(underlayImg);
+            this.qrContainer.appendChild(underlay);
+        }
+
+        // 2. Current Layer for new QR
+        const currentLayer = document.createElement('div');
+        currentLayer.className = 'qr-layer-current is-scanning';
+        this.qrContainer.appendChild(currentLayer);
+
         try {
-            new QRCode(this.qrContainer, {
+            new QRCode(currentLayer, {
                 text: spayd,
                 width: 200,
                 height: 200,
@@ -645,12 +680,37 @@ class QrGeneratorApp {
             this.spaydOutput.textContent += " (Chyba při generování QR kódu - zkontrolujte konzoli)";
         }
 
+        // 3. Fancy Laser Scanner Line
+        const scanLine = document.createElement('div');
+        scanLine.className = 'qr-scanner-line';
+        this.qrContainer.appendChild(scanLine);
+
+        this.qrContainer.classList.add('is-scanning');
+
+        this.scanAnimTimeout = setTimeout(() => {
+            if (underlay && underlay.parentNode) {
+                underlay.parentNode.removeChild(underlay);
+            }
+            if (scanLine && scanLine.parentNode) {
+                scanLine.parentNode.removeChild(scanLine);
+            }
+            currentLayer.classList.remove('is-scanning');
+            this.qrContainer.classList.remove('is-scanning');
+            this.scanAnimTimeout = null;
+        }, 700);
+
         this.updateButtonStates();
     }
 
     reset() {
         this.form.reset();
 
+        if (this.scanAnimTimeout) {
+            clearTimeout(this.scanAnimTimeout);
+            this.scanAnimTimeout = null;
+        }
+
+        this.qrContainer.classList.remove('is-scanning');
         this.qrContainer.innerHTML = '';
         this.qrContainer.style.display = 'none';
 
@@ -741,8 +801,8 @@ class QrGeneratorApp {
             this.historyManager.add(this.currentData);
         }
 
-        const img = this.qrContainer.querySelector('img');
-        const canvas = this.qrContainer.querySelector('canvas');
+        const img = this.qrContainer.querySelector('.qr-layer-current img') || this.qrContainer.querySelector('img');
+        const canvas = this.qrContainer.querySelector('.qr-layer-current canvas') || this.qrContainer.querySelector('canvas');
         const src = img && img.src ? img.src : (canvas ? canvas.toDataURL("image/png") : null);
 
         if (src) {
@@ -760,10 +820,12 @@ class QrGeneratorApp {
             this.historyManager.add(this.currentData);
         }
 
-        const qrImg = this.qrContainer.querySelector('img');
-        if (qrImg && qrImg.src) {
+        const qrImg = this.qrContainer.querySelector('.qr-layer-current img') || this.qrContainer.querySelector('img');
+        const qrCanvas = this.qrContainer.querySelector('.qr-layer-current canvas') || this.qrContainer.querySelector('canvas');
+        const src = qrImg && qrImg.src ? qrImg.src : (qrCanvas ? qrCanvas.toDataURL('image/png') : null);
+        if (src) {
             try {
-                const response = await fetch(qrImg.src);
+                const response = await fetch(src);
                 const blob = await response.blob();
                 await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
 
