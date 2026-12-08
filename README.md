@@ -28,14 +28,14 @@ webová aplikace pro generování českých QR plateb (formát SPAYD). Aplikace 
 
 ## 🤖 AI Integrace (Gemini API)
 
-Aplikace používá model **Google Gemini 2.5 Flash-Lite** pro zpracování přirozeného jazyka.
+Aplikace používá model **Google Gemini 3.5 Flash-Lite** pro zpracování přirozeného jazyka.
 
 ### Jak to funguje:
 1.  Uživatel klikne na ikonu "Kouzelné hůlky".
 2.  Vloží text (např. "Zaplať 500 Kč na účet 123/0100 za oběd").
 3.  Uživatel zadá svůj **API Klíč** (ukládá se pouze lokálně do `localStorage` prohlížeče).
 4.  Aplikace odešle prompt na endpoint:
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent`
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent`
 5.  Odpověď (JSON) je zpracována a formulář se automaticky vyplní.
 
 ## 📦 Instalace a Spuštění
