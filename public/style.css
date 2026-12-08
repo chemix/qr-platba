@@ -1,0 +1,1228 @@
+:root {
+    --primary-color: #0066cc;
+    --primary-hover: #0052a3;
+    --secondary-color: #6c757d;
+    --secondary-hover: #5a6268;
+    --background-color: #f8f9fa;
+    --surface-color: #ffffff;
+    --text-color: #212529;
+    --text-muted: #6c757d;
+    --border-color: #dee2e6;
+    --error-color: #dc3545;
+    --success-color: #28a745;
+    --radius: 8px;
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--background-color);
+    color: var(--text-color);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 1rem 1rem;
+}
+
+
+.generator-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+}
+
+@media (min-width: 768px) {
+    .generator-layout {
+        grid-template-columns: 3fr 2fr;
+    }
+}
+
+/* Form Styles */
+.form-section {
+    background: var(--surface-color);
+    padding: 1.5rem;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.form-group-group {
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.75rem;
+}
+
+.form-group-group:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 0.5rem;
+}
+
+.row.vs-row {
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+}
+
+.toggle-wrapper {
+    display: flex;
+    justify-content: flex-end;
+    /* Or justify-content: flex-start; if they want it left-aligned in the right half. 
+       User said "do druhe pulky radku v pravo" -> right part of the second half? 
+       Or just "into the right half". I'll try start of right half first (default) but flex-end might look neater if it acts as a "secondary action".
+       Actually, "v pravo" usually means right-aligned. Let's try right-aligned. 
+    */
+    padding-bottom: 0.75rem;
+    /* Match input padding/border visual height roughly or relying on align-items: end + marginBottom of form-group */
+}
+
+/* form-group has margin-bottom: 0.5rem. We need to be careful. */
+.vs-row .form-group {
+    margin-bottom: 0;
+    /* Let nature handle it, or align-items: end will handle the bottomline alignment */
+}
+
+.account-row {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.form-group {
+    margin-bottom: 0.5rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group.small {
+    flex: 1;
+    min-width: 80px;
+}
+
+.form-group.medium {
+    flex: 2;
+    min-width: 150px;
+}
+
+label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+}
+
+.required {
+    color: var(--error-color);
+}
+
+input,
+select,
+textarea {
+    padding: 0.625rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    font-size: 1rem;
+    font-family: inherit;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+}
+
+.iban-preview {
+    font-family: monospace;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+    word-break: break-all;
+}
+
+.amount-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 1rem;
+}
+
+.amount-wrapper input {
+    width: 100%;
+}
+
+.amount-hint {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    justify-content: flex-end;
+    /* Align buttons to the right */
+    align-items: center;
+}
+
+.btn {
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--radius);
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    font-size: 1rem;
+    transition: background-color 0.2s, opacity 0.2s;
+    width: 100%;
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    background-color: var(--secondary-color);
+    pointer-events: none;
+}
+
+.btn-primary {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-hover);
+}
+
+.btn-secondary {
+    background-color: var(--secondary-color);
+    color: white;
+}
+
+.btn-secondary:hover {
+    background-color: var(--secondary-hover);
+}
+
+#resetBtn {
+    background: white;
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    padding: 0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: color 0.2s, background-color 0.2s, border-color 0.2s, opacity 0.2s;
+}
+
+#resetBtn:hover:not(:disabled) {
+    color: #dc3545;
+    background-color: #fff5f5;
+    border-color: #dc3545;
+}
+
+#resetBtn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background-color: #f8f9fa;
+    border-color: var(--border-color);
+    color: var(--text-muted);
+}
+
+.btn-outline {
+    background-color: transparent;
+    border: 1px solid var(--primary-color);
+    color: var(--primary-color);
+}
+
+.btn-outline:hover {
+    background-color: rgba(0, 102, 204, 0.1);
+}
+
+/* Result Styles */
+/* Result Styles */
+.result-section {
+    background: var(--surface-color);
+    padding: 1.5rem;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border-color);
+    text-align: center;
+    position: sticky;
+    top: 2rem;
+}
+
+.result-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 0.5rem;
+    /* Space between button and spayd string if needed, or margin-top if below */
+    margin-top: -0.5rem;
+    /* Pull it up a bit if it feels too detached, or just 0 */
+}
+
+/* Override default btn width for download button */
+#downloadBtn {
+    width: auto;
+    padding: 0.5rem;
+    border-radius: 50%;
+    /* Optional: round button */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+}
+
+.qr-container {
+    background: white;
+    padding: 1rem;
+    border-radius: var(--radius);
+    margin-bottom: 1rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 250px;
+    border: 2px dashed var(--border-color);
+    position: relative;
+    /* For absolute positioning of the button */
+}
+
+/* Copy Overlay Button */
+.copy-overlay-btn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: rgba(33, 37, 41, 0.85);
+    /* Dark semi-transparent */
+    color: white;
+    border: none;
+    padding: 0.75rem 1.25rem;
+    border-radius: 50px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none;
+    /* Ignore clicks when hidden */
+    z-index: 10;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+}
+
+.qr-container:hover .copy-overlay-btn {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.copy-overlay-btn:hover {
+    background-color: rgba(0, 0, 0, 1);
+    transform: translate(-50%, -50%) scale(1.05);
+}
+
+.placeholder {
+    color: var(--text-muted);
+}
+
+#qrCode {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    margin: 0 auto;
+    overflow: hidden;
+    border-radius: 6px;
+    background: #ffffff;
+    transition: box-shadow 0.3s ease;
+}
+
+#qrCode.is-scanning {
+    box-shadow: 0 0 0 1px rgba(0, 102, 204, 0.25), 0 0 16px rgba(0, 102, 204, 0.12);
+}
+
+.qr-layer-underlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 200px;
+    height: 200px;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.qr-layer-underlay img,
+.qr-layer-underlay canvas {
+    display: block;
+    width: 200px;
+    height: 200px;
+    margin: 0 auto;
+}
+
+.qr-layer-current {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 200px;
+    height: 200px;
+    z-index: 2;
+}
+
+.qr-layer-current img,
+.qr-layer-current canvas,
+#qrCode img,
+#qrCode canvas {
+    display: block;
+    width: 200px;
+    height: 200px;
+    max-width: 100%;
+    margin: 0 auto;
+}
+
+/* Scanning Reveal Animation */
+.qr-layer-current.is-scanning {
+    animation: qrRevealDown 0.65s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    will-change: clip-path;
+}
+
+@keyframes qrRevealDown {
+    0% {
+        clip-path: inset(0 0 100% 0);
+        filter: brightness(1.08);
+    }
+    88% {
+        clip-path: inset(0 0 0% 0);
+        filter: brightness(1.08);
+    }
+    100% {
+        clip-path: inset(0 0 0% 0);
+        filter: brightness(1);
+    }
+}
+
+/* Fancy Laser Scanner Line */
+.qr-scanner-line {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 2.5px;
+    z-index: 5;
+    pointer-events: none;
+    transform: translateY(-50%);
+    background: linear-gradient(
+        90deg,
+        rgba(0, 102, 204, 0) 0%,
+        rgba(56, 189, 248, 0.75) 15%,
+        #ffffff 50%,
+        rgba(56, 189, 248, 0.75) 85%,
+        rgba(0, 102, 204, 0) 100%
+    );
+    box-shadow: 0 0 8px rgba(0, 162, 255, 0.95), 0 0 16px rgba(0, 102, 204, 0.8), 0 0 24px rgba(56, 189, 248, 0.6);
+    animation: qrLaserScan 0.65s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    will-change: top, opacity;
+}
+
+/* Laser sweep trailing glow behind the beam */
+.qr-scanner-line::before {
+    content: '';
+    position: absolute;
+    bottom: 50%;
+    left: 0;
+    right: 0;
+    height: 36px;
+    background: linear-gradient(
+        to top,
+        rgba(0, 162, 255, 0.28) 0%,
+        rgba(0, 102, 204, 0.12) 45%,
+        rgba(0, 102, 204, 0) 100%
+    );
+    pointer-events: none;
+}
+
+/* Bright focused laser point in the center */
+.qr-scanner-line::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 55px;
+    height: 5px;
+    background: radial-gradient(ellipse at center, #ffffff 0%, rgba(56, 189, 248, 0.75) 45%, transparent 80%);
+    filter: blur(1px);
+    pointer-events: none;
+}
+
+@keyframes qrLaserScan {
+    0% {
+        top: 0%;
+        opacity: 0;
+    }
+    10% {
+        opacity: 1;
+    }
+    88% {
+        top: 100%;
+        opacity: 1;
+    }
+    100% {
+        top: 100%;
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .qr-layer-current.is-scanning {
+        animation: none !important;
+        clip-path: none !important;
+        filter: none !important;
+    }
+    .qr-scanner-line {
+        display: none !important;
+    }
+}
+
+.spayd-string-container {
+    margin-top: 1.5rem;
+    text-align: left;
+    background: #f1f3f5;
+    padding: 0.75rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+}
+
+.spayd-string-container label {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+}
+
+code {
+    word-break: break-all;
+    font-family: monospace;
+    display: block;
+}
+
+.error-box {
+    margin-top: 1rem;
+    padding: 1rem;
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+    border-radius: var(--radius);
+    text-align: left;
+}
+
+footer {
+    text-align: center;
+    margin-top: 3rem;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
+footer a {
+    color: var(--primary-color);
+    text-decoration: none;
+}
+
+/* Advanced Settings */
+.advanced-toggle-container {
+    margin: 0.5rem 0;
+}
+
+.btn-link {
+    background: none;
+    border: none;
+    color: var(--secondary-color);
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0;
+    transition: color 0.2s;
+}
+
+.btn-link:hover {
+    color: var(--primary-color);
+}
+
+.btn-link svg {
+    transition: transform 0.3s ease;
+}
+
+.btn-link.active svg {
+    transform: rotate(90deg);
+}
+
+.advanced-settings {
+    margin-top: 1rem;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Magic FAB */
+.magic-fab {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: transform 0.2s, background-color 0.2s;
+    z-index: 1000;
+}
+
+.magic-fab:hover {
+    background-color: var(--primary-hover);
+    transform: scale(1.1);
+}
+
+.magic-fab:active {
+    transform: scale(0.95);
+}
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 2000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(2px);
+    animation: fadeInModal 0.3s;
+}
+
+@keyframes fadeInModal {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.modal-content {
+    background-color: var(--surface-color);
+    margin: 10% auto;
+    padding: 0;
+    border-radius: var(--radius);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    width: 90%;
+    max-width: 500px;
+    position: relative;
+    animation: slideInModal 0.3s;
+    display: flex;
+    flex-direction: column;
+}
+
+@keyframes slideInModal {
+    from {
+        transform: translateY(-50px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.modal-header {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+.close {
+    color: #aaa;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.close:hover,
+.close:focus {
+    color: black;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.modal-body {
+    padding: 1.5rem;
+}
+
+.modal-body textarea {
+    width: 100%;
+    padding: 0.75rem;
+    resize: vertical;
+    margin-top: 0.5rem;
+}
+
+.modal-footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--border-color);
+    text-align: right;
+}
+
+.loader {
+    border: 4px solid #f3f3f3;
+    border-radius: 50%;
+    border-top: 4px solid var(--primary-color);
+    width: 20px;
+    height: 20px;
+    -webkit-animation: spin 1s linear infinite;
+    /* Safari */
+    animation: spin 1s linear infinite;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.btn-link-small {
+    background: none;
+    border: none;
+    color: var(--primary-color);
+    cursor: pointer;
+    font-size: 0.85rem;
+    padding: 0;
+    text-decoration: underline;
+    margin-left: 0.25rem;
+}
+
+.btn-link-small:hover {
+    color: var(--primary-hover);
+    text-decoration: none;
+}
+
+/* Input Group for History */
+.input-group {
+    display: flex;
+    align-items: center;
+    position: relative;
+    width: 100%;
+}
+
+.input-group input {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    flex: 1;
+    /* Take remaining space */
+}
+
+.btn-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.5rem;
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-left: none;
+    border-top-right-radius: var(--radius);
+    border-bottom-right-radius: var(--radius);
+    height: 100%;
+    /* Match input height */
+    /* Input usually has padding 0.625rem + border, approx 38-40px height */
+    min-height: 42px;
+    /* fallback */
+    cursor: pointer;
+    color: var(--secondary-color);
+    transition: color 0.2s, background-color 0.2s;
+}
+
+.btn-icon:hover {
+    color: var(--primary-color);
+    background-color: #f8f9fa;
+}
+
+/* Fix for form-group small relative positioning */
+/* The dropdown needs to be relative to the form-group or input-group. 
+   input-group is relative, so that works. */
+
+.history-dropdown {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: auto;
+    /* Align to right edge of the input group */
+    min-width: 320px;
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 100;
+    margin-top: 0.25rem;
+    overflow: hidden;
+}
+
+/* Media query for mobile to ensure it fits */
+@media (max-width: 400px) {
+    .history-dropdown {
+        min-width: 250px;
+        right: -20px;
+        /* Shift a bit if needed/possible */
+    }
+}
+
+.history-filter-wrapper {
+    padding: 0.5rem;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    gap: 0.5rem;
+    background: #f8f9fa;
+}
+
+.history-filter {
+    flex: 1;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.9rem;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+}
+
+.btn-icon-small {
+    background: none;
+    border: none;
+    font-size: 1.25rem;
+    cursor: pointer;
+    color: var(--text-muted);
+    padding: 0 0.25rem;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+}
+
+.btn-icon-small:hover {
+    color: var(--error-color);
+}
+
+.history-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+.history-item {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    cursor: pointer;
+    transition: background-color 0.1s;
+    position: relative;
+    min-height: 40px;
+}
+
+.history-item:last-child {
+    border-bottom: none;
+}
+
+.history-item:hover,
+.history-item.selected {
+    background-color: #f1f3f5;
+}
+
+.history-content-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1;
+    overflow: hidden;
+    width: 100%;
+}
+
+.history-account-number {
+    font-family: monospace;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--text-color);
+    flex-shrink: 0;
+}
+
+.history-name-input {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.9rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid transparent;
+    background: transparent;
+    border-radius: 4px;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+
+.history-name-input:hover,
+.history-name-input:focus {
+    border-color: var(--border-color);
+    background: white;
+}
+
+.history-name-input:focus {
+    border-color: var(--primary-color);
+    outline: none;
+}
+
+/* Trash Icon Button */
+.btn-delete {
+    background: white;
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    cursor: pointer;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    /* Hidden by default */
+    transition: opacity 0.2s, color 0.2s, background-color 0.2s, border-color 0.2s;
+    flex-shrink: 0;
+}
+
+.history-item:hover .btn-delete,
+.history-item:focus-within .btn-delete,
+.history-item.selected .btn-delete {
+    opacity: 1;
+}
+
+.btn-delete:hover {
+    color: #dc3545;
+    background-color: #fff5f5;
+    border-color: #dc3545;
+}
+
+
+
+/* Scrollbar styling for list */
+/* Scrollbar styling for list */
+.history-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.history-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* Scrollbar styling for list */
+.history-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.history-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.history-list::-webkit-scrollbar-thumb {
+    background-color: var(--border-color);
+    border-radius: 3px;
+}
+
+/* Undo Toast */
+.undo-toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #323232;
+    color: white;
+    padding: 0.75rem 1.25rem;
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    z-index: 3000;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.9rem;
+    animation: slideUpToast 0.3s ease-out;
+}
+
+.undo-toast.fade-out {
+    animation: fadeOutToast 0.3s ease-in forwards;
+}
+
+.btn-link-undo {
+    background: none;
+    border: none;
+    color: #4dabf7;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+    font-size: inherit;
+    text-decoration: underline;
+}
+
+.btn-link-undo:hover {
+    color: #74c0fc;
+}
+
+.btn-close-toast {
+    background: none;
+    border: none;
+    color: #adb5bd;
+    cursor: pointer;
+    font-size: 1.25rem;
+    line-height: 1;
+    padding: 0;
+    margin-left: 0.5rem;
+    display: flex;
+    align-items: center;
+}
+
+.btn-close-toast:hover {
+    color: white;
+}
+
+@keyframes slideUpToast {
+    from {
+        transform: translate(-50%, 100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translate(-50%, 0);
+        opacity: 1;
+    }
+}
+
+@keyframes fadeOutToast {
+    from {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+
+    to {
+        opacity: 0;
+        transform: translate(-50%, 20px);
+    }
+}
+
+/* Account Row - Fixed Widths Refactor */
+.account-row {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    /* Align inputs and button to bottom */
+}
+
+/* Fixed input sizes as requested */
+#accPrefix {
+    width: 90px;
+}
+
+#accNumber {
+    width: 160px;
+}
+
+#bankCode {
+    width: 80px;
+}
+
+/* Ensure form-groups wrap the fixed inputs tight */
+.account-row .form-group {
+    width: auto;
+    flex: 0 0 auto;
+    min-width: 0;
+}
+
+/* History Container - Standalone */
+.history-container {
+    position: relative;
+    /* For dropdown positioning */
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    /* Align with form-groups */
+    height: 42px;
+    /* Match approximate input height (padding + border + font) */
+}
+
+/* Standalone button style */
+.btn-icon-standalone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.5rem;
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    /* Full radius, standalone */
+    height: 100%;
+    cursor: pointer;
+    color: var(--secondary-color);
+    transition: color 0.2s, background-color 0.2s, box-shadow 0.2s;
+    width: 42px;
+    /* Square-ish */
+}
+
+.btn-icon-standalone:hover {
+    color: var(--primary-color);
+    background-color: #f8f9fa;
+    border-color: var(--primary-color);
+}
+
+/* Adjust dropdown position for standalone container */
+.history-container .history-dropdown {
+    top: 100%;
+    right: 0;
+    left: auto;
+    margin-top: 5px;
+    min-width: 360px;
+    /* Wider to accommodate side-by-side inputs */
+}
+
+/* On mobile, adjust */
+@media (max-width: 450px) {
+    .history-container .history-dropdown {
+        min-width: 300px;
+        right: -10px;
+    }
+}
+/* AI Verification Block */
+.ai-orig-container {
+    margin-top: 1rem;
+    text-align: left;
+    background: #fff3cd; /* Light warning/info background to stand out differently from SPAYD */
+    color: #856404;
+    padding: 0.75rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    border: 1px solid #ffeeba;
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+.ai-orig-container label {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: #856404;
+    opacity: 0.8;
+}
+
+.ai-orig-container p {
+    margin: 0;
+    white-space: pre-wrap; /* Preserve newlines and wrap text */
+}
+
+.ai-highlight {
+    background-color: rgba(255, 193, 7, 0.4); /* Amber/Yellow transparent */
+    border-bottom: 2px solid #ffc107;
+    font-weight: 500;
+    color: #000;
+}
+
+/* Modal Header Actions */
+.modal-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.btn-icon-plain {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--secondary-color);
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s;
+}
+
+.btn-icon-plain:hover {
+    color: var(--primary-color);
+}
+
+/* Password Wrapper */
+.password-wrapper {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    position: relative;
+}
+
+.password-wrapper input {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    flex: 1;
+}
+
+.password-wrapper .btn-icon {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    border-left: none;
+    background: white;
+}

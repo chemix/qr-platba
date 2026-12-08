@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generátor QR Platby</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <main class="generator-layout">
+            <section class="form-section">
+                <form id="qrForm">
+                    <!-- Sekce Účet -->
+                    <div class="form-group-group">
+                        <div class="account-row">
+                            <div class="form-group">
+                                <label for="accPrefix">Předčíslí</label>
+                                <input type="text" id="accPrefix" name="accPrefix" placeholder="000000" maxlength="6"
+                                    pattern="\d*">
+                            </div>
+                            <div class="form-group">
+                                <label for="accNumber">Číslo účtu <span class="required">*</span></label>
+                                <input type="text" id="accNumber" name="accNumber" placeholder="0000000000"
+                                    maxlength="10" pattern="\d*" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="bankCode">Kód banky <span class="required">*</span></label>
+                                <input type="text" id="bankCode" name="bankCode" placeholder="0000" maxlength="4"
+                                    pattern="\d*" required>
+                            </div>
+                            <div class="history-container">
+                                <button type="button" id="historyBtn" class="btn-icon-standalone" title="Historie účtů">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                        class="bi bi-arrow-down-circle" viewBox="0 0 16 16">
+                                        <path fill-rule="evenodd"
+                                            d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8zm15 0A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8.5 4.5a.5.5 0 0 0-1 0v5.793L5.354 7.646a.5.5 0 1 0-.708.708l3 3a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V4.5z" />
+                                    </svg>
+                                </button>
+                                <div id="historyDropdown" class="history-dropdown" style="display: none;">
+                                    <div class="history-filter-wrapper" style="display: none;">
+                                        <input type="text" id="historyFilter" placeholder="Hledat..."
+                                            class="history-filter">
+                                        <button type="button" id="clearFilterBtn" class="btn-icon-small"
+                                            title="Zrušit filtr">&times;</button>
+                                    </div>
+                                    <ul id="historyList" class="history-list"></ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sekce Platba -->
+                    <div class="form-group-group">
+                        <div class="row">
+                            <div class="form-group">
+                                <label for="amount">Částka</label>
+                                <div class="amount-wrapper">
+                                    <input type="text" id="amount" name="amount" placeholder="0.00" inputmode="decimal">
+                                    <span id="amountHint" class="amount-hint"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sekce Zpráva -->
+                    <div class="form-group-group">
+                        <div class="form-group">
+                            <label for="message">Zpráva pro příjemce</label>
+                            <input type="text" id="message" name="message" maxlength="140">
+                        </div>
+                    </div>
+
+                    <!-- Sekce Symboly (VS) a Pokročilá nastavení Toggle -->
+                    <div class="form-group-group">
+                        <div class="row vs-row">
+                            <div class="form-group">
+                                <label for="vs">Variabilní symbol (VS)</label>
+                                <input type="text" id="vs" name="vs" placeholder="0000000000" maxlength="10"
+                                    pattern="\d*">
+                            </div>
+                            <div class="form-group toggle-wrapper">
+                                <button type="button" id="advancedToggle" class="btn-link">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                        class="bi bi-gear-fill" viewBox="0 0 16 16">
+                                        <path
+                                            d="M9.405 1.05c-.413-1.4-2.397-1.4-2.81 0l-.1.34a1.464 1.464 0 0 1-2.105.872l-.31-.17c-1.283-.698-2.686.705-1.987 1.987l.169.311c.446.82.023 1.841-.872 2.105l-.34.1c-1.4.413-1.4 2.397 0 2.81l.34.1a1.464 1.464 0 0 1 .872 2.105l-.17.31c-.698 1.283.705 2.686 1.987 1.987l.311-.169a1.464 1.464 0 0 1 2.105.872l.1.34c.413 1.4 2.397 1.4 2.81 0l.1-.34a1.464 1.464 0 0 1 2.105-.872l.31.17c1.283.698 2.686-.705 1.987-1.987l-.169-.311a1.464 1.464 0 0 1 .872-2.105l.34-.1c1.4-.413 1.4-2.397 0-2.81l-.34-.1a1.464 1.464 0 0 1-.872-2.105l.17-.31c.698-1.283-.705-2.686-1.987-1.987l-.311.169a1.464 1.464 0 0 1-2.105-.872l-.1-.34zM8 10.93a2.929 2.929 0 1 1 0-5.86 2.929 2.929 0 0 1 0 5.86z" />
+                                    </svg>
+                                    Pokročilá nastavení
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sekce Pokročilá nastavení (Hidden) -->
+                    <div id="advancedSettings" class="advanced-settings" style="display: none;">
+                        <div class="form-group-group">
+                            <div class="row">
+                                <div class="form-group">
+                                    <label for="currency">Měna</label>
+                                    <select id="currency" name="currency">
+                                        <option value="CZK" selected>CZK</option>
+                                        <option value="EUR">EUR</option>
+                                        <option value="USD">USD</option>
+                                        <option value="GBP">GBP</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="ss">Specifický symbol (SS)</label>
+                                    <input type="text" id="ss" name="ss" placeholder="0000000000" maxlength="10"
+                                        pattern="\d*">
+                                </div>
+                                <div class="form-group">
+                                    <label for="ks">Konstantní symbol (KS)</label>
+                                    <input type="text" id="ks" name="ks" placeholder="0000" maxlength="4" pattern="\d*">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group-group">
+                            <div class="form-group">
+                                <label for="dueDate">Datum splatnosti</label>
+                                <input type="date" id="dueDate" name="dueDate">
+                            </div>
+                        </div>
+                    </div>
+
+
+                </form>
+            </section>
+
+            <section class="result-section">
+                <div class="form-actions">
+                    <button type="button" id="resetBtn" class="btn btn-secondary" title="Vymazat formulář" disabled>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18">
+                            <title>trash</title>
+                            <g fill="#212121">
+                                <line x1="2.75" y1="4.25" x2="15.25" y2="4.25" fill="none" stroke="#212121"
+                                    stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></line>
+                                <path d="M6.75,4.25v-1.5c0-.552,.448-1,1-1h2.5c.552,0,1,.448,1,1v1.5" fill="none"
+                                    stroke="#212121" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+                                </path>
+                                <path
+                                    d="M13.5,6.75l-.4,7.605c-.056,1.062-.934,1.895-1.997,1.895H6.898c-1.064,0-1.941-.833-1.997-1.895l-.4-7.605"
+                                    fill="none" stroke="#212121" stroke-linecap="round" stroke-linejoin="round"
+                                    stroke-width="1.5"></path>
+                            </g>
+                        </svg>
+                    </button>
+                    <button type="button" id="generateBtn" class="btn btn-primary" disabled>Generovat QR kód</button>
+                </div>
+                <div class="qr-container" id="qrContainer">
+                    <div id="qrCodePlaceholder" class="placeholder">
+                        <p>Zde se zobrazí Váš QR kód</p>
+                    </div>
+                    <div id="qrCode" style="display: none;"></div>
+                    <button id="copyQrBtn" class="copy-overlay-btn" style="display: none;" title="Zkopírovat QR kód">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                            class="bi bi-clipboard" viewBox="0 0 16 16">
+                            <path
+                                d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z" />
+                            <path
+                                d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z" />
+                        </svg>
+                        Kopírovat obrázek
+                    </button>
+                </div>
+                <div class="result-actions" style="display: none;" id="resultActions">
+                    <button id="downloadBtn" class="btn btn-outline" title="Stáhnout obrázek">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                            class="bi bi-download" viewBox="0 0 16 16">
+                            <path
+                                d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z" />
+                            <path
+                                d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 1-.708.708l3 3z" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="spayd-string-container" id="spaydContainer" style="display: none;">
+                    <label>SPAYD řetězec:</label>
+                    <code id="spaydString"></code>
+                </div>
+                <!-- AI Original Text Verification -->
+                <div class="ai-orig-container" id="aiOrigContainer" style="display: none;">
+                    <label>Analyzovaný text:</label>
+                    <p id="aiOrigText"></p>
+                </div>
+                <div id="errorBox" class="error-box" style="display: none;"></div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Generováno podle specifikace <a href="https://qr-platba.cz/pro-vyvojare/specifikace-formatu/"
+                    target="_blank">QR Platba</a>. <span style="opacity: 0.6; margin: 0 0.5rem;">|</span> <button
+                    id="toggleSpaydBtn" class="btn-link-small">zobrazit SPAYD</button> <span
+                    style="opacity: 0.6; margin: 0 0.5rem;">|</span> <span class="shortcut-hint"
+                    style="font-size: 0.8rem; color: var(--text-muted); cursor: pointer;"
+                    title="Otevřít AI Asistenta">⌘K / Ctrl+K</span></p>
+        </footer>
+    </div>
+
+    <!-- Magic Wand FAB -->
+    <button id="magicBtn" class="magic-fab" title="AI Asistent (⌘K)">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 18 18">
+            <title>pen-sparkle</title>
+            <g fill="currentColor">
+                <path
+                    d="M2.75,15.25s3.599-.568,4.546-1.515c.947-.947,7.327-7.327,7.327-7.327,.837-.837,.837-2.194,0-3.03-.837-.837-2.194-.837-3.03,0,0,0-6.38,6.38-7.327,7.327s-1.515,4.546-1.515,4.546h0Z"
+                    fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+                </path>
+                <path
+                    d="M5.493,3.492l-.946-.315-.316-.947c-.102-.306-.609-.306-.711,0l-.316,.947-.946,.315c-.153,.051-.257,.194-.257,.356s.104,.305,.257,.356l.946,.315,.316,.947c.051,.153,.194,.256,.355,.256s.305-.104,.355-.256l.316-.947,.946-.315c.153-.051,.257-.194,.257-.356s-.104-.305-.257-.356Z"
+                    fill="currentColor" data-stroke="none" stroke="none"></path>
+                <path
+                    d="M16.658,12.99l-1.263-.421-.421-1.263c-.137-.408-.812-.408-.949,0l-.421,1.263-1.263,.421c-.204,.068-.342,.259-.342,.474s.138,.406,.342,.474l1.263,.421,.421,1.263c.068,.204,.26,.342,.475,.342s.406-.138,.475-.342l.421-1.263,1.263-.421c.204-.068,.342-.259,.342-.474s-.138-.406-.342-.474Z"
+                    fill="currentColor" data-stroke="none" stroke="none"></path>
+                <circle cx="7.75" cy="1.75" r=".75" fill="currentColor" data-stroke="none" stroke="none"></circle>
+            </g>
+        </svg>
+    </button>
+
+    <!-- Magic Modal -->
+    <div id="magicModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>AI Asistent</h2>
+                <div class="modal-header-actions">
+                    <button id="aiSettingsBtn" class="btn-icon-plain" title="Nastavení API klíče">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                            class="bi bi-gear-fill" viewBox="0 0 16 16">
+                            <path
+                                d="M9.405 1.05c-.413-1.4-2.397-1.4-2.81 0l-.1.34a1.464 1.464 0 0 1-2.105.872l-.31-.17c-1.283-.698-2.686.705-1.987 1.987l.169.311c.446.82.023 1.841-.872 2.105l-.34.1c-1.4.413-1.4 2.397 0 2.81l.34.1a1.464 1.464 0 0 1 .872 2.105l-.17.31c-.698 1.283.705 2.686 1.987 1.987l.311-.169a1.464 1.464 0 0 1 2.105.872l.1.34c.413 1.4 2.397 1.4 2.81 0l.1-.34a1.464 1.464 0 0 1 2.105-.872l.31.17c1.283.698 2.686-.705 1.987-1.987l-.169-.311a1.464 1.464 0 0 1 .872-2.105l.34-.1c1.4-.413 1.4-2.397 0-2.81l-.34-.1a1.464 1.464 0 0 1-.872-2.105l.17-.31c.698-1.283-.705-2.686-1.987-1.987l-.311.169a1.464 1.464 0 0 1-2.105-.872l-.1-.34zM8 10.93a2.929 2.929 0 1 1 0-5.86 2.929 2.929 0 0 1 0 5.86z" />
+                        </svg>
+                    </button>
+                    <span class="close">&times;</span>
+                </div>
+            </div>
+            <div class="modal-body">
+                <p>Zadejte text platby (faktura, e-mail...) a AI se pokusí vytáhnout údaje.</p>
+                <textarea id="magicPrompt" placeholder="Vložte text zde..." rows="5"></textarea>
+
+                <div id="apiKeyGroup" class="form-group" style="margin-top: 1rem;">
+                    <label for="apiKeyInput">Gemini API Key</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="apiKeyInput" placeholder="Vložte váš API klíč">
+                        <button type="button" id="toggleKeyVisBtn" class="btn-icon" title="Zobrazit/Skrýt">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                class="bi bi-eye-slash-fill" viewBox="0 0 16 16">
+                                <path
+                                    d="m10.79 12.912-1.614-1.615a3.5 3.5 0 0 1-4.474-4.474l-2.06-2.06C.938 6.278 0 8 0 8s3 5.5 8 5.5a7.029 7.029 0 0 0 2.79-.588zM5.21 3.088A7.028 7.028 0 0 1 8 2.5c5 0 8 5.5 8 5.5s-.939 1.721-2.641 3.238l-2.062-2.062a3.5 3.5 0 0 0-4.474-4.474L5.21 3.089z" />
+                                <path
+                                    d="M5.525 7.646a2.5 2.5 0 0 0 2.829 2.829l-2.83-2.829zm4.95.708-2.829-2.83a2.5 2.5 0 0 1 2.829 2.829zm3.171 6-12-12 .708-.708 12 12-.708.708z" />
+                            </svg>
+                        </button>
+                    </div>
+                    <small style="color: var(--text-muted); display: block; margin-top: 0.25rem;">Klíč se uloží pouze do
+                        vašeho prohlížeče.</small>
+                </div>
+
+                <div id="aiError" class="error-box" style="display: none; margin-top: 1rem;"></div>
+            </div>
+            <div class="modal-footer">
+                <button id="analyzeBtn" class="btn btn-primary">
+                    <span class="btn-text">Analyzovat <small
+                            style="opacity: 0.8; font-weight: normal;">(⌘+Enter)</small></span>
+                    <span class="loader" style="display: none;"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="qrcode.min.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
